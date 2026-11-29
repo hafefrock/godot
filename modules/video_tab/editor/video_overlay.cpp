@@ -4,10 +4,14 @@
 #include "scene/gui/button.h"
 #include "scene/gui/color_rect.h"
 #include "scene/main/canvas_layer.h"
+#include "scene/main/viewport.h"
 #include "scene/resources/style_box_flat.h"
 #include "scene/scene_string_names.h"
 #include "video_style.h"
 #include "video_tab_plugin.h"
+
+static const float REF_WIDTH = 1280.0f;
+static const float REF_HEIGHT = 720.0f;
 
 Ref<Theme> VideoOverlay::_make_theme() const {
 	Ref<Theme> t;
@@ -69,13 +73,30 @@ VideoOverlay::VideoOverlay() {
 	entry_layer->set_visible(false);
 }
 
+// Skala otomatis: kanvas rancangan 1280x720 diperkecil atau diperbesar sesuai ukuran layar,
+// supaya tidak ada bagian yang terpotong.
+void VideoOverlay::_apply_scale() {
+	Viewport *vp = get_viewport();
+	if (vp == nullptr) {
+		return;
+	}
+	const Size2 vs = vp->get_visible_rect().size;
+	if (vs.x <= 0.0f || vs.y <= 0.0f) {
+		return;
+	}
+	const float s = CLAMP(MIN(vs.x / REF_WIDTH, vs.y / REF_HEIGHT), 0.4f, 1.6f);
+	content->set_scale(Vector2(s, s));
+	content->set_position(Vector2());
+	content->set_size(vs / s);
+}
+
 void VideoOverlay::_notification(int p_what) {
 	if (p_what == NOTIFICATION_READY) {
-		// Tata letak penuh layar dihitung setelah masuk ke tree.
-		content->set_anchors_and_offsets_preset(Control::PRESET_FULL_RECT);
 		background->set_anchors_and_offsets_preset(Control::PRESET_FULL_RECT);
 		dock->set_anchors_and_offsets_preset(Control::PRESET_FULL_RECT);
 		entry_button->set_anchors_and_offsets_preset(Control::PRESET_TOP_RIGHT, Control::PRESET_MODE_MINSIZE, 12);
+		get_viewport()->connect("size_changed", callable_mp(this, &VideoOverlay::_apply_scale));
+		_apply_scale();
 	}
 }
 
