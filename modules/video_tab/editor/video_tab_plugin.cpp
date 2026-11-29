@@ -22,11 +22,15 @@
 #include "scene/resources/font.h"
 #include "scene/scene_string_names.h"
 #include "servers/display/display_server.h"
+#include "video_paths.h"
 #include "video_preview.h"
 #include "video_render_panel.h"
 #include "video_style.h"
 
-static const char *SCENE_PATH = "res://scene.json";
+// Adegan disimpan di folder data aplikasi, sehingga sama di Project Manager maupun di dalam proyek.
+static String _scene_path() {
+	return VideoPaths::file("scene.json");
+}
 
 // ---------- Timeline ----------
 
@@ -417,8 +421,9 @@ void VideoDock::_apply_scene(const Dictionary &p_scene) {
 }
 
 void VideoDock::_load_scene() {
-	if (FileAccess::exists(SCENE_PATH)) {
-		String raw = FileAccess::get_file_as_string(SCENE_PATH);
+	const String path = _scene_path();
+	if (FileAccess::exists(path)) {
+		String raw = FileAccess::get_file_as_string(path);
 		raw = raw.replace("\\[", "[").replace("\\]", "]");
 		Variant parsed = JSON::parse_string(raw);
 		if (parsed.get_type() == Variant::DICTIONARY) {
@@ -428,13 +433,13 @@ void VideoDock::_load_scene() {
 		}
 		_say("scene.json tidak valid, mulai kosong");
 	} else {
-		_say("scene.json belum ada, mulai kosong");
+		_say("Proyek baru (belum ada scene.json)");
 	}
 	_apply_scene(Dictionary());
 }
 
 void VideoDock::_save_scene() {
-	Ref<FileAccess> f = FileAccess::open(SCENE_PATH, FileAccess::WRITE);
+	Ref<FileAccess> f = FileAccess::open(_scene_path(), FileAccess::WRITE);
 	if (f.is_null()) {
 		_say("Gagal menyimpan");
 		return;
