@@ -10,12 +10,16 @@
 #include "scene/gui/line_edit.h"
 #include "scene/main/http_request.h"
 #include "scene/scene_string_names.h"
+#include "video_paths.h"
 #include "video_tab_plugin.h"
 
-static const char *SETTINGS_PATH = "user://video_tab.cfg";
 static const char *BRANCH = "main";
 static const char *WORKFLOW = "render.yml";
 static const char *DEFAULT_REPO = "hafefrock/godot-render";
+
+static String _settings_path() {
+	return VideoPaths::file("video_tab.cfg");
+}
 
 static String _text_of(const PackedByteArray &p_body) {
 	if (p_body.is_empty()) {
@@ -66,7 +70,7 @@ VideoRenderPanel::VideoRenderPanel(VideoDock *p_dock) {
 void VideoRenderPanel::_load_settings() {
 	Ref<ConfigFile> cfg;
 	cfg.instantiate();
-	if (cfg->load(SETTINGS_PATH) == OK) {
+	if (cfg->load(_settings_path()) == OK) {
 		token->set_text(String(cfg->get_value("github", "token", "")));
 		repo->set_text(String(cfg->get_value("github", "repo", DEFAULT_REPO)));
 	}
@@ -77,7 +81,7 @@ void VideoRenderPanel::_save_settings() {
 	cfg.instantiate();
 	cfg->set_value("github", "token", token->get_text().strip_edges());
 	cfg->set_value("github", "repo", repo->get_text().strip_edges());
-	cfg->save(SETTINGS_PATH);
+	cfg->save(_settings_path());
 }
 
 void VideoRenderPanel::_say(const String &p_text) {

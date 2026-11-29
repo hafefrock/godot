@@ -1,28 +1,18 @@
 #pragma once
 
 #include "editor/plugins/editor_plugin.h"
-#include "scene/resources/theme.h"
 
-class Button;
-class CanvasLayer;
+class VideoOverlay;
 
-// "Mode Video": menutup tampilan editor game dengan lapisan layar penuh berisi editor video.
-// Ada tombol kuning "Mode Video" di pojok kanan atas editor (muncul selama lapisan tertutup),
-// dan pilihan di menu Project > Tools > Mode Video.
+// Memasang Mode Video di dalam editor proyek (bila proyek dibuka dari Project Manager).
+// Tombol kuning "Mode Video" dan menu Project > Tools > Mode Video membukanya kembali.
 class VideoLayoutPlugin : public EditorPlugin {
 	GDCLASS(VideoLayoutPlugin, EditorPlugin);
 
-	CanvasLayer *layer = nullptr;
-	CanvasLayer *entry_layer = nullptr;
-	Button *entry_button = nullptr;
-	bool scheduled = false;
+	VideoOverlay *overlay = nullptr;
 
-	Ref<Theme> _make_theme() const;
-	void _make_entry_button();
-	void _schedule();
 	void _build_overlay();
 	void _show_overlay();
-	void _hide_overlay();
 
 protected:
 	void _notification(int p_what);
