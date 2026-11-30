@@ -137,6 +137,8 @@ jobs:
         uses: ./.github/actions/upload-artifact
         with:
           name: ${{ matrix.cache-name }}
+          # Hanya file APK (tanpa .aab) yang diunggah.
+          path: bin/android_editor_builds/*.apk
 
       - name: Generate Instrumented test APKs
         if: matrix.instrumented_tests && github.repository == 'godotengine/godot' && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
