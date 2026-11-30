@@ -1,6 +1,7 @@
 #include "video_overlay.h"
 
 #include "core/object/callable_mp.h"
+#include "scene/gui/box_container.h"
 #include "scene/gui/button.h"
 #include "scene/gui/color_rect.h"
 #include "scene/main/canvas_layer.h"
@@ -9,9 +10,6 @@
 #include "scene/scene_string_names.h"
 #include "video_style.h"
 #include "video_tab_plugin.h"
-
-static const float REF_WIDTH = 1280.0f;
-static const float REF_HEIGHT = 720.0f;
 
 Ref<Theme> VideoOverlay::_make_theme() const {
 	Ref<Theme> t;
@@ -73,7 +71,33 @@ VideoOverlay::VideoOverlay() {
 	entry_layer->set_visible(false);
 }
 
-// Skala otomatis: kanvas rancangan 1280x720 diperkecil atau diperbesar sesuai ukuran layar,
+// Mengatur ulang tata letak: HP tegak menumpuk panel di bawah, HP mendatar menaruhnya di kanan.
+// Struktur yang diandalkan: dock > kotak utama > [bilah atas, isi, status]; isi > [kiri, panel].
+void VideoOverlay::_set_portrait(bool p_portrait) {
+	if (dock->get_child_count() == 0) {
+		return;
+	}
+	Control *root = Object::cast_to<Control>(dock->get_child(0));
+	if (root == nullptr || root->get_child_count() < 2) {
+		return;
+	}
+	BoxContainer *body = Object::cast_to<BoxContainer>(root->get_child(1));
+	if (body == nullptr || body->get_child_count() < 2) {
+		return;
+	}
+	body->set_vertical(p_portrait);
+	Control *left = Object::cast_to<Control>(body->get_child(0));
+	Control *sheet = Object::cast_to<Control>(body->get_child(1));
+	if (left != nullptr) {
+		left->set_v_size_flags(Control::SIZE_EXPAND_FILL);
+	}
+	if (sheet != nullptr) {
+		sheet->set_custom_minimum_size(p_portrait ? Size2(0, 480) : Size2(400, 0));
+		sheet->set_h_size_flags(p_portrait ? Control::SIZE_EXPAND_FILL : Control::SIZE_FILL);
+	}
+}
+
+// Skala otomatis: kanvas rancangan diperkecil atau diperbesar sesuai ukuran layar,
 // supaya tidak ada bagian yang terpotong.
 void VideoOverlay::_apply_scale() {
 	Viewport *vp = get_viewport();
@@ -84,10 +108,14 @@ void VideoOverlay::_apply_scale() {
 	if (vs.x <= 0.0f || vs.y <= 0.0f) {
 		return;
 	}
-	const float s = CLAMP(MIN(vs.x / REF_WIDTH, vs.y / REF_HEIGHT), 0.4f, 1.6f);
+	const bool portrait = vs.y > vs.x;
+	const float ref_w = portrait ? 840.0f : 1280.0f;
+	const float ref_h = portrait ? 1500.0f : 720.0f;
+	const float s = CLAMP(MIN(vs.x / ref_w, vs.y / ref_h), 0.4f, 1.6f);
 	content->set_scale(Vector2(s, s));
 	content->set_position(Vector2());
 	content->set_size(vs / s);
+	_set_portrait(portrait);
 }
 
 void VideoOverlay::_notification(int p_what) {
