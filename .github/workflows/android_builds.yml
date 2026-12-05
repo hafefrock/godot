@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - master
+      - dev
 
 # Commit baru membatalkan build lama di branch yang sama.
 concurrency:
