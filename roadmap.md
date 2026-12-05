@@ -1,6 +1,6 @@
 # Roadmap: editor video di fork Godot
 
-Terakhir diperbarui: 30 Nov 2026.
+Terakhir diperbarui: 5 Des 2026 (kode terakhir di `master`: commit `f4e052d`, 30 Nov 2026).
 
 ## Tujuan
 APK dari fork `hafefrock/godot` yang saat dibuka **langsung menjadi editor video**, bukan editor game:
