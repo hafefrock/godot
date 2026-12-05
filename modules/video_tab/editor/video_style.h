@@ -17,6 +17,9 @@ inline Color muted() { return Color(0.55f, 0.58f, 0.63f); }
 inline Color clip_text() { return Color(0.26f, 0.48f, 0.96f); }
 inline Color clip_rect() { return Color(0.56f, 0.42f, 0.95f); }
 inline Color clip_image() { return Color(0.20f, 0.70f, 0.52f); }
+inline Color clip_char() { return Color(0.93f, 0.52f, 0.20f); }
+inline Color clip_camera() { return Color(0.15f, 0.62f, 0.80f); }
+inline Color clip_world() { return Color(0.33f, 0.36f, 0.43f); }
 
 inline Ref<StyleBoxFlat> box(const Color &p_color, int p_radius = 14, float p_margin = 12.0f) {
 	Ref<StyleBoxFlat> sb;

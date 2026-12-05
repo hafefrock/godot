@@ -47,6 +47,25 @@ void VideoPreview::_notification(int p_what) {
 	const double now = dock->get_time();
 	const double total = dock->get_duration();
 	Array &items = dock->get_items();
+
+	// Siapa yang sedang bicara, dan apakah adegan berisi benda 3D.
+	String speaker;
+	bool has3d = false;
+	for (int k = 0; k < items.size(); k++) {
+		Dictionary o = items[k];
+		const String okind = o.get("type", "text");
+		if (okind == "char3d" || okind == "camera3d" || okind == "light3d" || okind == "box3d" || okind == "model3d" || okind == "room3d") {
+			has3d = true;
+		}
+		if (okind == "text" && (bool)o.get("narrate", false)) {
+			const double o_start = o.get("start", 0.0);
+			const double o_end = o.get("end", total);
+			if (now >= o_start && now < o_end) {
+				speaker = String(o.get("speaker", ""));
+			}
+		}
+	}
+
 	for (int i = 0; i < items.size(); i++) {
 		Dictionary it = items[i];
 		const double start = it.get("start", 0.0);
@@ -67,6 +86,47 @@ void VideoPreview::_notification(int p_what) {
 		const float zoom = (float)Math::lerp((double)it.get("zoom_from", 1.0), (double)it.get("zoom_to", 1.0), t);
 		const float a = (float)alpha;
 		const String kind = it.get("type", "text");
+
+		// Kamera, lampu, ruangan, benda, dan model 3D belum digambar di pratinjau sementara ini.
+		if (kind == "camera3d" || kind == "light3d" || kind == "box3d" || kind == "model3d" || kind == "room3d") {
+			continue;
+		}
+
+		// Karakter: boneka sederhana di posisinya (belum 3D).
+		if (kind == "char3d") {
+			const float ca = it.has("start") ? a : 1.0f;
+			Array pa = it.get("pos", Array());
+			const double px = pa.size() > 0 ? (double)pa[0] : 0.0;
+			Variant sv = it.get("scale", 1.0);
+			const double sc = sv.get_type() == Variant::ARRAY ? 1.0 : (double)sv;
+			const float cx = origin.x + (float)(640.0 + px * 170.0) * s;
+			const float feet = origin.y + 540.0f * s;
+			const float ch = (float)(330.0 * sc) * s;
+			const float bw = ch * 0.30f;
+			const float head_r = ch * 0.11f;
+			const Point2 head_c(cx, feet - ch + head_r);
+			const float torso_top = head_c.y + head_r;
+			const float torso_h = ch * 0.38f;
+			Color skin = Color::html(String(it.get("skin", "#F1C27D")));
+			Color hair = Color::html(String(it.get("hair", "#1A1208")));
+			Color outfit = Color::html(String(it.get("outfit", "#5BB8F0")));
+			Color pants = Color::html(String(it.get("pants", "#2B3A5A")));
+			skin.a *= ca;
+			hair.a *= ca;
+			outfit.a *= ca;
+			pants.a *= ca;
+			draw_rect(Rect2(cx - bw * 0.45f, torso_top + torso_h, bw * 0.9f, feet - (torso_top + torso_h)), pants);
+			draw_rect(Rect2(cx - bw * 0.55f, torso_top, bw * 1.1f, torso_h), outfit);
+			draw_circle(head_c, head_r, hair);
+			draw_circle(head_c + Vector2(0, head_r * 0.18f), head_r * 0.9f, skin);
+			const String cname = it.get("name", "");
+			if (!speaker.is_empty() && cname == speaker) {
+				const float ring_top = head_c.y - head_r * 1.4f;
+				draw_rect(Rect2(cx - bw * 0.85f, ring_top, bw * 1.7f, feet - ring_top + 6.0f), Color(1, 0.83f, 0, ca), false, 3.0f);
+			}
+			draw_string(font, Point2(cx - 100.0f * s, feet + 30.0f * s), cname, HORIZONTAL_ALIGNMENT_CENTER, 200.0f * s, MAX(8, (int)(24.0f * s)), Color(1, 1, 1, 0.9f * ca));
+			continue;
+		}
 
 		if (kind == "text") {
 			const String text = it.get("text", "");
@@ -106,6 +166,9 @@ void VideoPreview::_notification(int p_what) {
 				}
 			}
 		}
+	}
+	if (has3d) {
+		draw_string(font, origin + Point2(10.0f, 26.0f * s + 8.0f), "Pratinjau sementara (belum 3D)", HORIZONTAL_ALIGNMENT_LEFT, -1, MAX(8, (int)(22.0f * s)), Color(1, 1, 1, 0.45f));
 	}
 	draw_rect(Rect2(origin, canvas), Color(1, 1, 1, 0.15), false, 1.0f);
 }
