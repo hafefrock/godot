@@ -12,6 +12,7 @@
 #include "scene/gui/label.h"
 #include "scene/gui/line_edit.h"
 #include "scene/gui/menu_button.h"
+#include "scene/gui/option_button.h"
 #include "scene/gui/panel_container.h"
 #include "scene/gui/popup_menu.h"
 #include "scene/gui/scroll_container.h"
@@ -38,6 +39,108 @@ static String _fmt_time(double p_t) {
 	const int secs = (total_tenths / 10) % 60;
 	const int mins = total_tenths / 600;
 	return vformat("%d:%02d.%d", mins, secs, tenths);
+}
+
+// ---------- Pilihan siap pakai untuk cutscene ----------
+
+static const int POSE_COUNT = 9;
+static const char *POSE_KEYS[] = { "idle", "talk", "smug", "angry", "panic", "eat", "hold", "walk", "cheer" };
+static const char *POSE_NAMES[] = { "Diam", "Bicara", "Sinis", "Marah", "Panik", "Makan", "Pegang", "Jalan", "Sorak" };
+
+static const int PLACE_COUNT = 3;
+static const char *PLACE_KEYS[] = { "kiri", "tengah", "kanan" };
+static const char *PLACE_NAMES[] = { "Kiri", "Tengah", "Kanan" };
+static const double PLACE_X[] = { -2.0, 0.0, 2.0 };
+static const double PLACE_ROT[] = { 15.0, 0.0, -15.0 };
+
+static const int SHOT_COUNT = 5;
+static const char *SHOT_KEYS[] = { "otomatis", "lebar", "dekat", "belakang", "atas" };
+static const char *SHOT_NAMES[] = { "Otomatis (ikut yang bicara)", "Lebar", "Dekat", "Dari belakang", "Dari atas" };
+
+static const char *SPEAKER_COLORS[] = { "#FFD400", "#87CEFA", "#FF9AA2", "#B5EAD7", "#C7CEEA" };
+static const char *OUTFIT_COLORS[] = { "#5BB8F0", "#F0A35B", "#7ED957", "#C77DFF" };
+
+static Array _v3(double p_x, double p_y, double p_z) {
+	Array a;
+	a.push_back(p_x);
+	a.push_back(p_y);
+	a.push_back(p_z);
+	return a;
+}
+
+static int _find_key(const char *const *p_keys, int p_count, const String &p_key, int p_default) {
+	for (int i = 0; i < p_count; i++) {
+		if (p_key == String(p_keys[i])) {
+			return i;
+		}
+	}
+	return p_default;
+}
+
+// Dialog = teks yang dibacakan (narrate). Waktunya berurutan otomatis.
+static bool _is_dialog_dict(const Dictionary &p_item) {
+	return String(p_item.get("type", "text")) == "text" && (bool)p_item.get("narrate", false);
+}
+
+static bool _is_world_kind(const String &p_kind) {
+	return p_kind == "box3d" || p_kind == "model3d" || p_kind == "room3d" || p_kind == "light3d";
+}
+
+static Color _clip_color(const Dictionary &p_item) {
+	const String kind = p_item.get("type", "text");
+	if (kind == "rect") {
+		return VideoStyle::clip_rect();
+	}
+	if (kind == "image") {
+		return VideoStyle::clip_image();
+	}
+	if (kind == "char3d") {
+		return VideoStyle::clip_char();
+	}
+	if (kind == "camera3d") {
+		return VideoStyle::clip_camera();
+	}
+	if (_is_world_kind(kind)) {
+		return VideoStyle::clip_world();
+	}
+	return VideoStyle::clip_text();
+}
+
+// Mengisi item kamera sesuai bidikan siap pakai.
+static void _apply_shot(Dictionary &p_item, int p_index) {
+	p_item["shot"] = String(SHOT_KEYS[p_index]);
+	switch (p_index) {
+		case 1: {
+			p_item["auto"] = false;
+			p_item["pos"] = _v3(0, 2.5, 12);
+			p_item["look"] = _v3(0, 2.0, 0);
+			p_item["fov"] = 55;
+		} break;
+		case 2: {
+			p_item["auto"] = false;
+			p_item["pos"] = _v3(0, 2.0, 8);
+			p_item["look"] = _v3(0, 1.9, 4.8);
+			p_item["fov"] = 45;
+		} break;
+		case 3: {
+			p_item["auto"] = false;
+			p_item["pos"] = _v3(0, 2.2, 1.5);
+			p_item["look"] = _v3(0, 1.9, 5);
+			p_item["fov"] = 55;
+		} break;
+		case 4: {
+			p_item["auto"] = false;
+			p_item["pos"] = _v3(0, 9, 8);
+			p_item["look"] = _v3(0, 0, 4.8);
+			p_item["fov"] = 55;
+		} break;
+		default: {
+			p_item["auto"] = true;
+			p_item["pos"] = _v3(0, 1.8, 10.5);
+			p_item["look"] = _v3(0, 2.4, 0);
+			p_item["fov"] = 55;
+		} break;
+	}
 }
 
 // ---------- Tombol alat ----------
@@ -166,6 +269,39 @@ void VideoToolButton::_draw_icon(const Point2 &p_c, float p_s, const Color &p_co
 			head.push_back(tip + Vector2(0, h * 0.45f));
 			draw_colored_polygon(head, p_col);
 		} break;
+		case ICON_CHAR: {
+			draw_circle(p_c + Vector2(0, -h * 0.5f), h * 0.32f, p_col);
+			draw_rect(Rect2(p_c + Vector2(-h * 0.5f, -h * 0.1f), Size2(h * 1.0f, h * 0.75f)), p_col);
+			draw_line(p_c + Vector2(-h * 0.25f, h * 0.65f), p_c + Vector2(-h * 0.25f, h * 0.95f), p_col, lw, true);
+			draw_line(p_c + Vector2(h * 0.25f, h * 0.65f), p_c + Vector2(h * 0.25f, h * 0.95f), p_col, lw, true);
+		} break;
+		case ICON_CAMERA: {
+			draw_rect(Rect2(p_c + Vector2(-h * 0.9f, -h * 0.5f), Size2(h * 1.3f, h * 1.0f)), p_col, false, lw);
+			Vector<Point2> lens;
+			lens.push_back(p_c + Vector2(h * 0.5f, -h * 0.1f));
+			lens.push_back(p_c + Vector2(h * 0.95f, -h * 0.45f));
+			lens.push_back(p_c + Vector2(h * 0.95f, h * 0.45f));
+			lens.push_back(p_c + Vector2(h * 0.5f, h * 0.1f));
+			draw_colored_polygon(lens, p_col);
+		} break;
+		case ICON_DIALOG: {
+			draw_rect(Rect2(p_c + Vector2(-h * 0.9f, -h * 0.7f), Size2(h * 1.8f, h * 1.2f)), p_col, false, lw);
+			Vector<Point2> tail;
+			tail.push_back(p_c + Vector2(-h * 0.4f, h * 0.45f));
+			tail.push_back(p_c + Vector2(-h * 0.5f, h * 0.95f));
+			tail.push_back(p_c + Vector2(h * 0.1f, h * 0.45f));
+			draw_colored_polygon(tail, p_col);
+			draw_line(p_c + Vector2(-h * 0.5f, -h * 0.25f), p_c + Vector2(h * 0.5f, -h * 0.25f), p_col, lw * 0.7f, true);
+			draw_line(p_c + Vector2(-h * 0.5f, h * 0.1f), p_c + Vector2(h * 0.2f, h * 0.1f), p_col, lw * 0.7f, true);
+		} break;
+		case ICON_UP: {
+			draw_line(p_c + Vector2(-h * 0.7f, h * 0.3f), p_c + Vector2(0, -h * 0.4f), p_col, lw + 1.0f, true);
+			draw_line(p_c + Vector2(0, -h * 0.4f), p_c + Vector2(h * 0.7f, h * 0.3f), p_col, lw + 1.0f, true);
+		} break;
+		case ICON_DOWN: {
+			draw_line(p_c + Vector2(-h * 0.7f, -h * 0.3f), p_c + Vector2(0, h * 0.4f), p_col, lw + 1.0f, true);
+			draw_line(p_c + Vector2(0, h * 0.4f), p_c + Vector2(h * 0.7f, -h * 0.3f), p_col, lw + 1.0f, true);
+		} break;
 	}
 }
 
@@ -198,7 +334,7 @@ void VideoTimeline::_notification(int p_what) {
 
 	Array &items = dock->get_items();
 	if (items.is_empty()) {
-		draw_string(font, Point2(0, TOP + 56.0f), "Belum ada item. Ketuk Teks, Kotak, atau Gambar di bawah.", HORIZONTAL_ALIGNMENT_CENTER, w, 22, VideoStyle::muted());
+		draw_string(font, Point2(0, TOP + 56.0f), "Belum ada klip. Ketuk Karakter, Kamera, atau Dialog di bawah.", HORIZONTAL_ALIGNMENT_CENTER, w, 22, VideoStyle::muted());
 	}
 
 	for (int i = 0; i < items.size(); i++) {
@@ -207,13 +343,7 @@ void VideoTimeline::_notification(int p_what) {
 		const float x1 = w * (double)it.get("start", 0.0) / dur;
 		const float x2 = w * (double)it.get("end", dur) / dur;
 		const Rect2 r(x1, y + 4.0f, MAX(x2 - x1, 14.0f), ROW_H - 10.0f);
-		Color col = VideoStyle::clip_text();
-		const String kind = it.get("type", "text");
-		if (kind == "rect") {
-			col = VideoStyle::clip_rect();
-		} else if (kind == "image") {
-			col = VideoStyle::clip_image();
-		}
+		const Color col = _clip_color(it);
 		const bool sel = i == dock->get_selected();
 		Ref<StyleBoxFlat> sb = VideoStyle::box(col, 12, 0);
 		if (sel) {
@@ -265,6 +395,11 @@ void VideoTimeline::gui_input(const Ref<InputEvent> &p_event) {
 			const float x1 = get_size().x * (double)it.get("start", 0.0) / dur;
 			const float x2 = get_size().x * (double)it.get("end", dur) / dur;
 			dock->select_item(row);
+			// Batang dialog berurutan otomatis: hanya dipilih, tidak digeser.
+			if (dock->is_dialog(row)) {
+				mode = DRAG_NONE;
+				return;
+			}
 			drag_row = row;
 			const double tpos = pos.x / get_size().x * dur;
 			const float hz = MIN(HANDLE, (x2 - x1) / 3.0f);
@@ -336,6 +471,16 @@ Label *VideoDock::_make_caption(VBoxContainer *p_parent, const String &p_text, b
 	l->add_theme_color_override("font_color", p_accent ? VideoStyle::accent() : VideoStyle::muted());
 	p_parent->add_child(l);
 	return l;
+}
+
+OptionButton *VideoDock::_make_option(VBoxContainer *p_parent, const String &p_caption) {
+	_make_caption(p_parent, p_caption);
+	OptionButton *o = memnew(OptionButton);
+	o->set_custom_minimum_size(Size2(0, 52));
+	o->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	o->set_fit_to_longest_item(false);
+	p_parent->add_child(o);
+	return o;
 }
 
 SpinBox *VideoDock::_make_spin(VBoxContainer *p_parent, const String &p_caption, double p_min, double p_max, double p_step, int p_field) {
@@ -470,7 +615,7 @@ VideoDock::VideoDock() {
 	box->add_theme_constant_override("separation", 8);
 	sheet_scroll->add_child(box);
 
-	// Isi panel 1: properti item terpilih.
+	// Isi panel: teks, kotak, gambar (properti umum).
 	props_box = memnew(VBoxContainer);
 	props_box->add_theme_constant_override("separation", 8);
 	box->add_child(props_box);
@@ -494,7 +639,65 @@ VideoDock::VideoDock() {
 	f_color->connect("color_changed", callable_mp(this, &VideoDock::_on_color));
 	props_box->add_child(f_color);
 
-	// Isi panel 2: proyek (durasi, warna latar) dan render lewat GitHub.
+	// Isi panel: karakter.
+	char_box = memnew(VBoxContainer);
+	char_box->add_theme_constant_override("separation", 8);
+	box->add_child(char_box);
+	_make_caption(char_box, "Nama karakter (huruf kecil, tanpa spasi)");
+	c_name = memnew(LineEdit);
+	c_name->connect(SceneStringName(text_changed), callable_mp(this, &VideoDock::_on_char_name));
+	char_box->add_child(c_name);
+	c_pose = _make_option(char_box, "Pose dasar");
+	for (int pi = 0; pi < POSE_COUNT; pi++) {
+		c_pose->add_item(String(POSE_NAMES[pi]));
+	}
+	c_pose->connect("item_selected", callable_mp(this, &VideoDock::_on_char_pose));
+	c_place = _make_option(char_box, "Posisi di trotoar");
+	for (int li = 0; li < PLACE_COUNT; li++) {
+		c_place->add_item(String(PLACE_NAMES[li]));
+	}
+	c_place->connect("item_selected", callable_mp(this, &VideoDock::_on_char_place));
+	_make_caption(char_box, "Warna baju");
+	c_outfit = memnew(ColorPickerButton);
+	c_outfit->set_custom_minimum_size(Size2(0, 48));
+	c_outfit->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	c_outfit->connect("color_changed", callable_mp(this, &VideoDock::_on_char_outfit));
+	char_box->add_child(c_outfit);
+
+	// Isi panel: kamera.
+	camera_box = memnew(VBoxContainer);
+	camera_box->add_theme_constant_override("separation", 8);
+	box->add_child(camera_box);
+	k_shot = _make_option(camera_box, "Bidikan kamera");
+	for (int si = 0; si < SHOT_COUNT; si++) {
+		k_shot->add_item(String(SHOT_NAMES[si]));
+	}
+	k_shot->connect("item_selected", callable_mp(this, &VideoDock::_on_cam_shot));
+
+	// Isi panel: dialog.
+	dialog_box = memnew(VBoxContainer);
+	dialog_box->add_theme_constant_override("separation", 8);
+	box->add_child(dialog_box);
+	_make_caption(dialog_box, "Kalimat");
+	d_text = memnew(LineEdit);
+	d_text->connect(SceneStringName(text_changed), callable_mp(this, &VideoDock::_on_dlg_text));
+	dialog_box->add_child(d_text);
+	d_speaker = _make_option(dialog_box, "Siapa yang bicara");
+	d_speaker->connect("item_selected", callable_mp(this, &VideoDock::_on_dlg_speaker));
+	d_pose = _make_option(dialog_box, "Ekspresi saat bicara");
+	d_pose->add_item("(pose dasar)");
+	for (int di = 0; di < POSE_COUNT; di++) {
+		d_pose->add_item(String(POSE_NAMES[di]));
+	}
+	d_pose->connect("item_selected", callable_mp(this, &VideoDock::_on_dlg_pose));
+
+	// Catatan untuk benda dunia 3D (jalan, gedung, lampu): belum bisa diedit di sini.
+	world_note = memnew(Label);
+	world_note->set_text("Benda dunia 3D, belum bisa diedit.");
+	world_note->add_theme_color_override("font_color", VideoStyle::muted());
+	box->add_child(world_note);
+
+	// Isi panel: proyek (durasi, warna latar) dan render lewat GitHub.
 	project_box = memnew(VBoxContainer);
 	project_box->add_theme_constant_override("separation", 8);
 	box->add_child(project_box);
@@ -529,6 +732,9 @@ VideoDock::VideoDock() {
 	mt->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	mt->add_theme_constant_override("separation", 6);
 	main_tools->add_child(mt);
+	mt->add_child(_make_tool(VideoToolButton::ICON_CHAR, "Karakter", callable_mp(this, &VideoDock::_add_item).bind((int)KIND_CHAR)));
+	mt->add_child(_make_tool(VideoToolButton::ICON_CAMERA, "Kamera", callable_mp(this, &VideoDock::_add_item).bind((int)KIND_CAMERA)));
+	mt->add_child(_make_tool(VideoToolButton::ICON_DIALOG, "Dialog", callable_mp(this, &VideoDock::_add_item).bind((int)KIND_DIALOG)));
 	mt->add_child(_make_tool(VideoToolButton::ICON_TEXT, "Teks", callable_mp(this, &VideoDock::_add_item).bind((int)KIND_TEXT)));
 	mt->add_child(_make_tool(VideoToolButton::ICON_RECT, "Kotak", callable_mp(this, &VideoDock::_add_item).bind((int)KIND_RECT)));
 	mt->add_child(_make_tool(VideoToolButton::ICON_IMAGE, "Gambar", callable_mp(this, &VideoDock::_add_item).bind((int)KIND_IMAGE)));
@@ -545,6 +751,8 @@ VideoDock::VideoDock() {
 	item_tools->add_child(it_row);
 	it_row->add_child(_make_tool(VideoToolButton::ICON_BACK, "Kembali", callable_mp(this, &VideoDock::select_item).bind(-1)));
 	it_row->add_child(_make_tool(VideoToolButton::ICON_EDIT, "Edit", callable_mp(this, &VideoDock::_open_sheet).bind((int)SHEET_ITEM)));
+	it_row->add_child(_make_tool(VideoToolButton::ICON_UP, "Naik", callable_mp(this, &VideoDock::_move_item).bind(-1)));
+	it_row->add_child(_make_tool(VideoToolButton::ICON_DOWN, "Turun", callable_mp(this, &VideoDock::_move_item).bind(1)));
 	it_row->add_child(_make_tool(VideoToolButton::ICON_SPLIT, "Pisah", callable_mp(this, &VideoDock::_split_item)));
 	it_row->add_child(_make_tool(VideoToolButton::ICON_COPY, "Salin", callable_mp(this, &VideoDock::_duplicate_item)));
 	it_row->add_child(_make_tool(VideoToolButton::ICON_DELETE, "Hapus", callable_mp(this, &VideoDock::_delete_item)));
@@ -593,13 +801,56 @@ Color VideoDock::get_background() const {
 	return Color::html(String(meta.get("background", "#000000")));
 }
 
+bool VideoDock::_valid_sel() const {
+	return selected >= 0 && selected < items.size();
+}
+
+bool VideoDock::is_dialog(int p_index) const {
+	if (p_index < 0 || p_index >= items.size()) {
+		return false;
+	}
+	Dictionary it = items[p_index];
+	return _is_dialog_dict(it);
+}
+
+// Warna dialog menurut urutan karakter (karakter pertama kuning, kedua biru muda, dst.).
+String VideoDock::_speaker_color(const String &p_name) const {
+	int n = 0;
+	for (int i = 0; i < items.size(); i++) {
+		Dictionary o = items[i];
+		if (String(o.get("type", "")) != "char3d") {
+			continue;
+		}
+		if (String(o.get("name", "")) == p_name) {
+			break;
+		}
+		n++;
+	}
+	return String(SPEAKER_COLORS[n % 5]);
+}
+
 String VideoDock::item_label(const Dictionary &p_item) const {
 	const String kind = p_item.get("type", "text");
 	if (kind == "text") {
-		return String(p_item.get("text", ""));
+		const String t = p_item.get("text", "");
+		const String sp = p_item.get("speaker", "");
+		if (!sp.is_empty()) {
+			return sp + ": " + t;
+		}
+		return t;
 	}
 	if (kind == "image") {
 		return "gambar: " + String(p_item.get("src", ""));
+	}
+	if (kind == "char3d") {
+		return "karakter: " + String(p_item.get("name", ""));
+	}
+	if (kind == "camera3d") {
+		const int idx = _find_key(SHOT_KEYS, SHOT_COUNT, String(p_item.get("shot", "otomatis")), 0);
+		return String("kamera: ") + SHOT_NAMES[idx];
+	}
+	if (_is_world_kind(kind)) {
+		return "dunia: " + kind;
 	}
 	return "kotak";
 }
@@ -634,6 +885,7 @@ void VideoDock::_apply_scene(const Dictionary &p_scene) {
 	}
 	selected = -1;
 	preview->clear_cache();
+	_reflow_dialog();
 	_fill_project();
 	_refresh();
 	set_time(MIN(current_time, get_duration()));
@@ -725,11 +977,47 @@ void VideoDock::_on_redo() {
 
 // ---------- Item ----------
 
+// Dialog disusun berurutan: tiap kalimat mulai setelah kalimat sebelumnya selesai.
+// Lama kalimat hanya perkiraan dari panjang teks; saat render, durasi sebenarnya dihitung dari suara.
+void VideoDock::_reflow_dialog() {
+	double t = 0.0;
+	bool any = false;
+	for (int i = 0; i < items.size(); i++) {
+		Dictionary it = items[i];
+		if (!_is_dialog_dict(it)) {
+			continue;
+		}
+		any = true;
+		const String tx = it.get("text", "");
+		const double len = MAX(1.5, tx.length() * 0.07);
+		it["start"] = Math::snapped(t, 0.1);
+		it["end"] = Math::snapped(t + len, 0.1);
+		t += len;
+	}
+	if (any) {
+		meta["duration"] = MAX(3.0, Math::ceil(t + 1.0));
+	}
+	_fill_project();
+	set_time(current_time);
+}
+
 void VideoDock::_add_item(int p_kind) {
+	// Hanya satu kamera dalam adegan: kalau sudah ada, pilih saja.
+	if (p_kind == KIND_CAMERA) {
+		for (int j = 0; j < items.size(); j++) {
+			Dictionary c = items[j];
+			if (String(c.get("type", "")) == "camera3d") {
+				select_item(j);
+				_say("Adegan hanya punya satu kamera. Ketuk Edit untuk mengubah bidikannya.");
+				return;
+			}
+		}
+	}
 	_snapshot();
 	const double start = Math::snapped(current_time, 0.1);
 	const double end = Math::snapped(MIN(current_time + 3.0, get_duration()), 0.1);
 	Dictionary it;
+	bool timed = false;
 	if (p_kind == KIND_RECT) {
 		it["type"] = "rect";
 		it["x"] = 0;
@@ -737,6 +1025,7 @@ void VideoDock::_add_item(int p_kind) {
 		it["w"] = 1280;
 		it["h"] = 6;
 		it["color"] = "#FFD400";
+		timed = true;
 	} else if (p_kind == KIND_IMAGE) {
 		it["type"] = "image";
 		it["src"] = "assets/latar.jpg";
@@ -744,6 +1033,55 @@ void VideoDock::_add_item(int p_kind) {
 		it["y"] = 0;
 		it["w"] = 1280;
 		it["h"] = 720;
+		timed = true;
+	} else if (p_kind == KIND_CHAR) {
+		int n = 0;
+		for (int i = 0; i < items.size(); i++) {
+			Dictionary o = items[i];
+			if (String(o.get("type", "")) == "char3d") {
+				n++;
+			}
+		}
+		const int place = n == 0 ? 0 : (n == 1 ? 2 : 1);
+		it["type"] = "char3d";
+		it["name"] = "tokoh" + itos(n + 1);
+		it["place"] = String(PLACE_KEYS[place]);
+		it["pos"] = _v3(PLACE_X[place], 0, 4.8);
+		it["rot_y"] = PLACE_ROT[place];
+		it["skin"] = "#F1C27D";
+		it["hair"] = "#1A1208";
+		it["hair_style"] = "short";
+		it["outfit"] = String(OUTFIT_COLORS[n % 4]);
+		it["pants"] = "#2B3A5A";
+		it["pose"] = "idle";
+	} else if (p_kind == KIND_CAMERA) {
+		it["type"] = "camera3d";
+		_apply_shot(it, 0);
+	} else if (p_kind == KIND_DIALOG) {
+		Vector<String> names;
+		int dialogs = 0;
+		for (int i = 0; i < items.size(); i++) {
+			Dictionary o = items[i];
+			if (String(o.get("type", "")) == "char3d") {
+				names.push_back(String(o.get("name", "")));
+			} else if (_is_dialog_dict(o)) {
+				dialogs++;
+			}
+		}
+		it["type"] = "text";
+		it["text"] = "Kalimat baru";
+		it["narrate"] = true;
+		it["x"] = 80;
+		it["y"] = 600;
+		it["w"] = 1120;
+		it["size"] = 52;
+		if (!names.is_empty()) {
+			const String sp = names[dialogs % names.size()];
+			it["speaker"] = sp;
+			it["color"] = _speaker_color(sp);
+		} else {
+			it["color"] = "#FFD400";
+		}
 	} else {
 		it["type"] = "text";
 		it["text"] = "Teks baru";
@@ -752,22 +1090,36 @@ void VideoDock::_add_item(int p_kind) {
 		it["w"] = 1120;
 		it["size"] = 52;
 		it["color"] = "#FFFFFF";
+		timed = true;
 	}
-	it["start"] = start;
-	it["end"] = end;
+	if (timed || p_kind == KIND_TEXT) {
+		it["start"] = start;
+		it["end"] = end;
+	}
 	items.push_back(it);
+	if (p_kind == KIND_DIALOG) {
+		_reflow_dialog();
+	}
 	_refresh();
 	select_item(items.size() - 1);
 	_schedule_save();
 }
 
 void VideoDock::_duplicate_item() {
-	if (selected < 0 || selected >= items.size()) {
+	if (!_valid_sel()) {
 		return;
 	}
 	_snapshot();
 	Dictionary src = items[selected];
-	items.push_back(src.duplicate(true));
+	Dictionary copy = src.duplicate(true);
+	if (String(copy.get("type", "")) == "char3d") {
+		copy["name"] = String(copy.get("name", "tokoh")) + "2";
+	}
+	const bool dialog = _is_dialog_dict(copy);
+	items.push_back(copy);
+	if (dialog) {
+		_reflow_dialog();
+	}
 	_refresh();
 	select_item(items.size() - 1);
 	_schedule_save();
@@ -775,10 +1127,14 @@ void VideoDock::_duplicate_item() {
 
 // Pisah: memotong item terpilih menjadi dua di posisi garis putih.
 void VideoDock::_split_item() {
-	if (selected < 0 || selected >= items.size()) {
+	if (!_valid_sel()) {
 		return;
 	}
 	Dictionary it = items[selected];
+	if (_is_dialog_dict(it)) {
+		_say("Dialog tidak bisa dipisah. Tambah dialog baru lewat tombol Dialog.");
+		return;
+	}
 	const double s = it.get("start", 0.0);
 	const double e = it.get("end", get_duration());
 	const double t = Math::snapped(current_time, 0.1);
@@ -797,13 +1153,49 @@ void VideoDock::_split_item() {
 }
 
 void VideoDock::_delete_item() {
-	if (selected < 0 || selected >= items.size()) {
+	if (!_valid_sel()) {
 		return;
 	}
 	_snapshot();
+	Dictionary it = items[selected];
+	const bool dialog = _is_dialog_dict(it);
 	items.remove_at(selected);
 	selected = -1;
+	if (dialog) {
+		_reflow_dialog();
+	}
 	_refresh();
+	_schedule_save();
+}
+
+// Naik/Turun: menukar urutan dialog dengan dialog di atas atau di bawahnya.
+void VideoDock::_move_item(int p_dir) {
+	if (!_valid_sel()) {
+		return;
+	}
+	Dictionary cur = items[selected];
+	if (!_is_dialog_dict(cur)) {
+		_say("Naik dan Turun hanya untuk dialog.");
+		return;
+	}
+	int j = selected + p_dir;
+	while (j >= 0 && j < items.size()) {
+		if (is_dialog(j)) {
+			break;
+		}
+		j += p_dir;
+	}
+	if (j < 0 || j >= items.size()) {
+		return;
+	}
+	_snapshot();
+	Variant a = items[selected];
+	Variant b = items[j];
+	items[selected] = b;
+	items[j] = a;
+	_reflow_dialog();
+	_refresh();
+	select_item(j);
 	_schedule_save();
 }
 
@@ -843,7 +1235,7 @@ void VideoDock::set_time(double p_time) {
 
 // Bilah alat: alat umum bila tidak ada item terpilih, alat item bila ada.
 void VideoDock::_update_toolbar() {
-	const bool has = selected >= 0 && selected < items.size();
+	const bool has = _valid_sel();
 	main_tools->set_visible(!has);
 	item_tools->set_visible(has);
 	if (!has && sheet_mode == SHEET_ITEM) {
@@ -857,9 +1249,39 @@ void VideoDock::_open_sheet(int p_mode) {
 	const bool open = sheet_mode != SHEET_NONE;
 	sheet->set_visible(open);
 	timeline_scroll->set_visible(!open);
-	props_box->set_visible(sheet_mode == SHEET_ITEM);
+	_update_sheet();
+}
+
+// Menampilkan bagian panel yang sesuai dengan jenis item terpilih.
+void VideoDock::_update_sheet() {
+	const bool has = _valid_sel();
+	String kind;
+	bool dialog = false;
+	if (has) {
+		Dictionary it = items[selected];
+		kind = it.get("type", "text");
+		dialog = _is_dialog_dict(it);
+	}
+	const bool item_mode = sheet_mode == SHEET_ITEM && has;
+	props_box->set_visible(item_mode && !dialog && (kind == "text" || kind == "rect" || kind == "image"));
+	dialog_box->set_visible(item_mode && dialog);
+	char_box->set_visible(item_mode && kind == "char3d");
+	camera_box->set_visible(item_mode && kind == "camera3d");
+	world_note->set_visible(item_mode && _is_world_kind(kind));
 	project_box->set_visible(sheet_mode == SHEET_PROJECT);
-	sheet_title->set_text(sheet_mode == SHEET_ITEM ? "Edit item" : "Proyek dan render");
+	String title = "Proyek dan render";
+	if (sheet_mode == SHEET_ITEM) {
+		if (dialog) {
+			title = "Dialog";
+		} else if (kind == "char3d") {
+			title = "Karakter";
+		} else if (kind == "camera3d") {
+			title = "Kamera";
+		} else {
+			title = "Edit item";
+		}
+	}
+	sheet_title->set_text(title);
 }
 
 void VideoDock::_fill_project() {
@@ -872,24 +1294,51 @@ void VideoDock::_fill_project() {
 void VideoDock::_fill_form() {
 	_update_toolbar();
 	updating = true;
-	const bool ok = selected >= 0 && selected < items.size();
-	if (ok) {
+	if (_valid_sel()) {
 		Dictionary it = items[selected];
 		const String kind = it.get("type", "text");
-		f_text_label->set_text(kind == "image" ? "File gambar" : "Teks");
-		f_text->set_editable(kind != "rect");
-		const String text_key = kind == "image" ? "src" : "text";
-		f_text->set_text(String(it.get(text_key, "")));
-		f_narrate->set_visible(kind == "text");
-		f_narrate->set_pressed_no_signal((bool)it.get("narrate", false));
-		f_start->set_value_no_signal((double)it.get("start", 0.0));
-		f_end->set_value_no_signal((double)it.get("end", get_duration()));
-		f_x->set_value_no_signal((double)it.get("x", 0));
-		f_y->set_value_no_signal((double)it.get("y", 0));
-		f_size->set_value_no_signal((double)it.get("size", 48));
-		f_color->set_pick_color(Color::html(String(it.get("color", "#ffffff"))));
+		if (_is_dialog_dict(it)) {
+			d_text->set_text(String(it.get("text", "")));
+			d_speaker->clear();
+			d_speaker->add_item("(narator)");
+			const String sp = it.get("speaker", "");
+			int chosen = 0;
+			for (int i = 0; i < items.size(); i++) {
+				Dictionary o = items[i];
+				if (String(o.get("type", "")) == "char3d") {
+					const String nm = o.get("name", "");
+					d_speaker->add_item(nm);
+					if (nm == sp) {
+						chosen = d_speaker->get_item_count() - 1;
+					}
+				}
+			}
+			d_speaker->select(chosen);
+			d_pose->select(it.has("pose") ? _find_key(POSE_KEYS, POSE_COUNT, String(it.get("pose", "")), -1) + 1 : 0);
+		} else if (kind == "char3d") {
+			c_name->set_text(String(it.get("name", "")));
+			c_pose->select(_find_key(POSE_KEYS, POSE_COUNT, String(it.get("pose", "idle")), 0));
+			c_place->select(_find_key(PLACE_KEYS, PLACE_COUNT, String(it.get("place", "tengah")), 1));
+			c_outfit->set_pick_color(Color::html(String(it.get("outfit", "#5BB8F0"))));
+		} else if (kind == "camera3d") {
+			k_shot->select(_find_key(SHOT_KEYS, SHOT_COUNT, String(it.get("shot", "otomatis")), 0));
+		} else if (kind == "text" || kind == "rect" || kind == "image") {
+			f_text_label->set_text(kind == "image" ? "File gambar" : "Teks");
+			f_text->set_editable(kind != "rect");
+			const String text_key = kind == "image" ? "src" : "text";
+			f_text->set_text(String(it.get(text_key, "")));
+			f_narrate->set_visible(kind == "text");
+			f_narrate->set_pressed_no_signal((bool)it.get("narrate", false));
+			f_start->set_value_no_signal((double)it.get("start", 0.0));
+			f_end->set_value_no_signal((double)it.get("end", get_duration()));
+			f_x->set_value_no_signal((double)it.get("x", 0));
+			f_y->set_value_no_signal((double)it.get("y", 0));
+			f_size->set_value_no_signal((double)it.get("size", 48));
+			f_color->set_pick_color(Color::html(String(it.get("color", "#ffffff"))));
+		}
 	}
 	updating = false;
+	_update_sheet();
 }
 
 // ---------- Perubahan dari panel ----------
@@ -940,7 +1389,7 @@ void VideoDock::_on_bg_color(const Color &p_color) {
 }
 
 void VideoDock::_on_text(const String &p_text) {
-	if (updating || selected < 0 || selected >= items.size()) {
+	if (updating || !_valid_sel()) {
 		return;
 	}
 	_snapshot_soon();
@@ -955,17 +1404,20 @@ void VideoDock::_on_text(const String &p_text) {
 }
 
 void VideoDock::_on_narrate(bool p_pressed) {
-	if (updating || selected < 0 || selected >= items.size()) {
+	if (updating || !_valid_sel()) {
 		return;
 	}
 	_snapshot();
 	Dictionary it = items[selected];
 	it["narrate"] = p_pressed;
+	_reflow_dialog();
+	_fill_form();
+	_redraw_all();
 	_schedule_save();
 }
 
 void VideoDock::_on_num(double p_value, int p_field) {
-	if (updating || selected < 0 || selected >= items.size()) {
+	if (updating || !_valid_sel()) {
 		return;
 	}
 	_snapshot_soon();
@@ -977,13 +1429,119 @@ void VideoDock::_on_num(double p_value, int p_field) {
 }
 
 void VideoDock::_on_color(const Color &p_color) {
-	if (updating || selected < 0 || selected >= items.size()) {
+	if (updating || !_valid_sel()) {
 		return;
 	}
 	_snapshot_soon();
 	Dictionary it = items[selected];
 	it["color"] = "#" + p_color.to_html(false);
 	_redraw_all();
+	_schedule_save();
+}
+
+// ----- Karakter -----
+
+void VideoDock::_on_char_name(const String &p_text) {
+	if (updating || !_valid_sel()) {
+		return;
+	}
+	_snapshot_soon();
+	Dictionary it = items[selected];
+	it["name"] = p_text.strip_edges().to_lower().replace(" ", "_");
+	_redraw_all();
+	_schedule_save();
+}
+
+void VideoDock::_on_char_pose(int p_index) {
+	if (updating || !_valid_sel() || p_index < 0 || p_index >= POSE_COUNT) {
+		return;
+	}
+	_snapshot();
+	Dictionary it = items[selected];
+	it["pose"] = String(POSE_KEYS[p_index]);
+	_schedule_save();
+}
+
+void VideoDock::_on_char_place(int p_index) {
+	if (updating || !_valid_sel() || p_index < 0 || p_index >= PLACE_COUNT) {
+		return;
+	}
+	_snapshot();
+	Dictionary it = items[selected];
+	it["place"] = String(PLACE_KEYS[p_index]);
+	it["pos"] = _v3(PLACE_X[p_index], 0, 4.8);
+	it["rot_y"] = PLACE_ROT[p_index];
+	_redraw_all();
+	_schedule_save();
+}
+
+void VideoDock::_on_char_outfit(const Color &p_color) {
+	if (updating || !_valid_sel()) {
+		return;
+	}
+	_snapshot_soon();
+	Dictionary it = items[selected];
+	it["outfit"] = "#" + p_color.to_html(false);
+	_redraw_all();
+	_schedule_save();
+}
+
+// ----- Kamera -----
+
+void VideoDock::_on_cam_shot(int p_index) {
+	if (updating || !_valid_sel() || p_index < 0 || p_index >= SHOT_COUNT) {
+		return;
+	}
+	_snapshot();
+	Dictionary it = items[selected];
+	_apply_shot(it, p_index);
+	_redraw_all();
+	_schedule_save();
+}
+
+// ----- Dialog -----
+
+void VideoDock::_on_dlg_text(const String &p_text) {
+	if (updating || !_valid_sel()) {
+		return;
+	}
+	_snapshot_soon();
+	Dictionary it = items[selected];
+	it["text"] = p_text;
+	_reflow_dialog();
+	_redraw_all();
+	_schedule_save();
+}
+
+void VideoDock::_on_dlg_speaker(int p_index) {
+	if (updating || !_valid_sel() || p_index < 0) {
+		return;
+	}
+	_snapshot();
+	Dictionary it = items[selected];
+	if (p_index == 0) {
+		it.erase("speaker");
+		it["color"] = "#FFD400";
+	} else {
+		const String nm = d_speaker->get_item_text(p_index);
+		it["speaker"] = nm;
+		it["color"] = _speaker_color(nm);
+	}
+	_redraw_all();
+	_schedule_save();
+}
+
+void VideoDock::_on_dlg_pose(int p_index) {
+	if (updating || !_valid_sel() || p_index < 0) {
+		return;
+	}
+	_snapshot();
+	Dictionary it = items[selected];
+	if (p_index == 0) {
+		it.erase("pose");
+	} else if (p_index <= POSE_COUNT) {
+		it["pose"] = String(POSE_KEYS[p_index - 1]);
+	}
 	_schedule_save();
 }
 
