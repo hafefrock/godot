@@ -366,17 +366,17 @@ VideoDock::VideoDock() {
 	root->add_theme_constant_override("separation", 8);
 	add_child(root);
 
-	// Bilah atas: kembali ke editor, judul, menu proyek, Render.
+	// Bilah atas: judul, menu proyek, Render. Tidak ada lagi tombol ke editor game;
+	// editor Godot hanya lewat menu Proyek (lanjutan).
 	HBoxContainer *top = memnew(HBoxContainer);
 	top->add_theme_constant_override("separation", 8);
 	root->add_child(top);
-	top->add_child(_make_button("Editor", callable_mp(this, &VideoDock::_on_exit)));
 	Label *title = memnew(Label);
 	title->set_text("Video AI");
 	title->add_theme_color_override("font_color", VideoStyle::accent());
 	title->add_theme_font_size_override("font_size", 28);
 	title->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	title->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
+	title->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_LEFT);
 	title->set_vertical_alignment(VERTICAL_ALIGNMENT_CENTER);
 	top->add_child(title);
 	MenuButton *project_menu = memnew(MenuButton);
@@ -385,6 +385,8 @@ VideoDock::VideoDock() {
 	project_menu->get_popup()->add_item("Muat scene.json", 0);
 	project_menu->get_popup()->add_item("Simpan", 1);
 	project_menu->get_popup()->add_item("Salin JSON", 2);
+	project_menu->get_popup()->add_separator();
+	project_menu->get_popup()->add_item("Editor Godot (lanjutan)", 3);
 	project_menu->get_popup()->connect("id_pressed", callable_mp(this, &VideoDock::_on_project_menu));
 	top->add_child(project_menu);
 	top->add_child(_make_button("Render", callable_mp(this, &VideoDock::_on_render), true));
@@ -899,6 +901,8 @@ void VideoDock::_on_project_menu(int p_id) {
 		_save_scene();
 	} else if (p_id == 2) {
 		_copy_json();
+	} else if (p_id == 3) {
+		_on_exit();
 	}
 }
 
