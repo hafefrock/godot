@@ -13,11 +13,26 @@ inline Color accent() { return Color(1.0f, 0.83f, 0.0f); }
 inline Color text() { return Color(0.91f, 0.92f, 0.93f); }
 inline Color muted() { return Color(0.55f, 0.58f, 0.63f); }
 
+// Warna batang di timeline menurut jenis item.
+inline Color clip_text() { return Color(0.26f, 0.48f, 0.96f); }
+inline Color clip_rect() { return Color(0.56f, 0.42f, 0.95f); }
+inline Color clip_image() { return Color(0.20f, 0.70f, 0.52f); }
+
 inline Ref<StyleBoxFlat> box(const Color &p_color, int p_radius = 14, float p_margin = 12.0f) {
 	Ref<StyleBoxFlat> sb;
 	sb.instantiate();
 	sb->set_bg_color(p_color);
 	sb->set_corner_radius_all(p_radius);
+	sb->set_content_margin_all(p_margin);
+	return sb;
+}
+
+// Kotak dengan sudut bulat hanya di atas (untuk panel yang naik dari bawah).
+inline Ref<StyleBoxFlat> box_top(const Color &p_color, int p_radius = 24, float p_margin = 14.0f) {
+	Ref<StyleBoxFlat> sb;
+	sb.instantiate();
+	sb->set_bg_color(p_color);
+	sb->set_corner_radius_individual(p_radius, p_radius, 0, 0);
 	sb->set_content_margin_all(p_margin);
 	return sb;
 }

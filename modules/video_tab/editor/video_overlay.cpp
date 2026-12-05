@@ -71,29 +71,12 @@ VideoOverlay::VideoOverlay() {
 	entry_layer->set_visible(false);
 }
 
-// Mengatur ulang tata letak: HP tegak menumpuk panel di bawah, HP mendatar menaruhnya di kanan.
-// Struktur yang diandalkan: dock > kotak utama > [bilah atas, isi, status]; isi > [kiri, panel].
+// Mengatur ulang tata letak: HP tegak menumpuk pratinjau di atas dan timeline di bawah,
+// HP mendatar menaruh pratinjau di kiri dan timeline di kanan. Pengaturannya ada di VideoDock.
 void VideoOverlay::_set_portrait(bool p_portrait) {
-	if (dock->get_child_count() == 0) {
-		return;
-	}
-	Control *root = Object::cast_to<Control>(dock->get_child(0));
-	if (root == nullptr || root->get_child_count() < 2) {
-		return;
-	}
-	BoxContainer *body = Object::cast_to<BoxContainer>(root->get_child(1));
-	if (body == nullptr || body->get_child_count() < 2) {
-		return;
-	}
-	body->set_vertical(p_portrait);
-	Control *left = Object::cast_to<Control>(body->get_child(0));
-	Control *sheet = Object::cast_to<Control>(body->get_child(1));
-	if (left != nullptr) {
-		left->set_v_size_flags(Control::SIZE_EXPAND_FILL);
-	}
-	if (sheet != nullptr) {
-		sheet->set_custom_minimum_size(p_portrait ? Size2(0, 480) : Size2(400, 0));
-		sheet->set_h_size_flags(p_portrait ? Control::SIZE_EXPAND_FILL : Control::SIZE_FILL);
+	VideoDock *video_dock = Object::cast_to<VideoDock>(dock);
+	if (video_dock != nullptr) {
+		video_dock->set_portrait(p_portrait);
 	}
 }
 

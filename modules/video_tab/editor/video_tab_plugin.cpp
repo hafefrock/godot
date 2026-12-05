@@ -16,7 +16,6 @@
 #include "scene/gui/popup_menu.h"
 #include "scene/gui/scroll_container.h"
 #include "scene/gui/separator.h"
-#include "scene/gui/slider.h"
 #include "scene/gui/spin_box.h"
 #include "scene/main/timer.h"
 #include "scene/resources/font.h"
@@ -32,6 +31,144 @@ static String _scene_path() {
 	return VideoPaths::file("scene.json");
 }
 
+// Waktu dalam bentuk menit:detik.persepuluh, mis. 0:03.5
+static String _fmt_time(double p_t) {
+	const int total_tenths = (int)Math::round(MAX(p_t, 0.0) * 10.0);
+	const int tenths = total_tenths % 10;
+	const int secs = (total_tenths / 10) % 60;
+	const int mins = total_tenths / 600;
+	return vformat("%d:%02d.%d", mins, secs, tenths);
+}
+
+// ---------- Tombol alat ----------
+
+VideoToolButton::VideoToolButton(Icon p_icon, const String &p_label, const Callable &p_action) {
+	icon = p_icon;
+	label = p_label;
+	set_focus_mode(FOCUS_NONE);
+	set_custom_minimum_size(p_label.is_empty() ? Size2(72, 72) : Size2(140, 104));
+	if (p_action.is_valid()) {
+		connect(SceneStringName(pressed), p_action);
+	}
+}
+
+void VideoToolButton::_notification(int p_what) {
+	if (p_what != NOTIFICATION_DRAW) {
+		return;
+	}
+	const Size2 sz = get_size();
+	const DrawMode dm = get_draw_mode();
+	const bool down = dm == DRAW_PRESSED || dm == DRAW_HOVER_PRESSED;
+	if (down) {
+		draw_style_box(VideoStyle::box(Color(1, 1, 1, 0.10f), 16, 0), Rect2(Point2(), sz));
+	}
+	const Color col = down ? VideoStyle::text().darkened(0.25f) : VideoStyle::text();
+	if (label.is_empty()) {
+		_draw_icon(sz / 2.0f, MIN(sz.x, sz.y) * 0.5f, col);
+		return;
+	}
+	_draw_icon(Point2(sz.x / 2.0f, sz.y * 0.38f), 40.0f, col);
+	Ref<Font> font = get_theme_default_font();
+	draw_string(font, Point2(0, sz.y - 14.0f), label, HORIZONTAL_ALIGNMENT_CENTER, sz.x, 20, VideoStyle::muted().lerp(col, 0.6f));
+}
+
+void VideoToolButton::_draw_icon(const Point2 &p_c, float p_s, const Color &p_col) {
+	const float h = p_s / 2.0f;
+	const float lw = MAX(3.0f, p_s / 11.0f);
+	switch (icon) {
+		case ICON_TEXT: {
+			draw_line(p_c + Vector2(-h * 0.75f, -h * 0.7f), p_c + Vector2(h * 0.75f, -h * 0.7f), p_col, lw + 1.0f, true);
+			draw_line(p_c + Vector2(0, -h * 0.7f), p_c + Vector2(0, h * 0.8f), p_col, lw + 1.0f, true);
+		} break;
+		case ICON_RECT: {
+			draw_rect(Rect2(p_c + Vector2(-h * 0.85f, -h * 0.6f), Size2(h * 1.7f, h * 1.2f)), p_col, false, lw);
+		} break;
+		case ICON_IMAGE: {
+			draw_rect(Rect2(p_c + Vector2(-h * 0.85f, -h * 0.7f), Size2(h * 1.7f, h * 1.4f)), p_col, false, lw);
+			Vector<Point2> tri;
+			tri.push_back(p_c + Vector2(-h * 0.65f, h * 0.5f));
+			tri.push_back(p_c + Vector2(-h * 0.15f, -h * 0.05f));
+			tri.push_back(p_c + Vector2(h * 0.2f, h * 0.5f));
+			draw_colored_polygon(tri, p_col);
+			draw_circle(p_c + Vector2(h * 0.45f, -h * 0.3f), h * 0.16f, p_col);
+		} break;
+		case ICON_BACKGROUND: {
+			draw_rect(Rect2(p_c + Vector2(-h * 0.8f, -h * 0.8f), Size2(h * 1.6f, h * 1.6f)), p_col, false, lw);
+			Vector<Point2> half;
+			half.push_back(p_c + Vector2(-h * 0.8f, -h * 0.8f));
+			half.push_back(p_c + Vector2(-h * 0.8f, h * 0.8f));
+			half.push_back(p_c + Vector2(h * 0.8f, h * 0.8f));
+			draw_colored_polygon(half, p_col);
+		} break;
+		case ICON_DURATION: {
+			draw_arc(p_c, h * 0.85f, 0.0f, (float)Math::TAU, 40, p_col, lw, true);
+			draw_line(p_c, p_c + Vector2(0, -h * 0.5f), p_col, lw, true);
+			draw_line(p_c, p_c + Vector2(h * 0.4f, 0), p_col, lw, true);
+		} break;
+		case ICON_EDIT: {
+			draw_line(p_c + Vector2(-h * 0.6f, h * 0.6f), p_c + Vector2(h * 0.55f, -h * 0.55f), p_col, lw * 2.0f, true);
+			draw_line(p_c + Vector2(-h * 0.85f, h * 0.9f), p_c + Vector2(-h * 0.3f, h * 0.9f), p_col, lw, true);
+		} break;
+		case ICON_SPLIT: {
+			draw_line(p_c + Vector2(0, -h), p_c + Vector2(0, h), p_col, lw, true);
+			draw_rect(Rect2(p_c + Vector2(-h * 0.95f, -h * 0.4f), Size2(h * 0.75f, h * 0.8f)), p_col, false, lw);
+			draw_rect(Rect2(p_c + Vector2(h * 0.2f, -h * 0.4f), Size2(h * 0.75f, h * 0.8f)), p_col, false, lw);
+		} break;
+		case ICON_COPY: {
+			draw_rect(Rect2(p_c + Vector2(-h * 0.8f, -h * 0.8f), Size2(h * 1.1f, h * 1.1f)), p_col, false, lw);
+			draw_rect(Rect2(p_c + Vector2(-h * 0.3f, -h * 0.3f), Size2(h * 1.1f, h * 1.1f)), p_col, false, lw);
+		} break;
+		case ICON_DELETE: {
+			draw_line(p_c + Vector2(-h * 0.8f, -h * 0.6f), p_c + Vector2(h * 0.8f, -h * 0.6f), p_col, lw, true);
+			draw_line(p_c + Vector2(-h * 0.3f, -h * 0.6f), p_c + Vector2(-h * 0.3f, -h * 0.9f), p_col, lw, true);
+			draw_line(p_c + Vector2(h * 0.3f, -h * 0.6f), p_c + Vector2(h * 0.3f, -h * 0.9f), p_col, lw, true);
+			draw_line(p_c + Vector2(-h * 0.3f, -h * 0.9f), p_c + Vector2(h * 0.3f, -h * 0.9f), p_col, lw, true);
+			draw_rect(Rect2(p_c + Vector2(-h * 0.6f, -h * 0.5f), Size2(h * 1.2f, h * 1.4f)), p_col, false, lw);
+			draw_line(p_c + Vector2(-h * 0.2f, -h * 0.2f), p_c + Vector2(-h * 0.2f, h * 0.6f), p_col, lw * 0.7f, true);
+			draw_line(p_c + Vector2(h * 0.2f, -h * 0.2f), p_c + Vector2(h * 0.2f, h * 0.6f), p_col, lw * 0.7f, true);
+		} break;
+		case ICON_BACK: {
+			draw_line(p_c + Vector2(h * 0.3f, -h * 0.8f), p_c + Vector2(-h * 0.4f, 0), p_col, lw + 1.0f, true);
+			draw_line(p_c + Vector2(-h * 0.4f, 0), p_c + Vector2(h * 0.3f, h * 0.8f), p_col, lw + 1.0f, true);
+		} break;
+		case ICON_CLOSE: {
+			draw_line(p_c + Vector2(-h * 0.6f, -h * 0.6f), p_c + Vector2(h * 0.6f, h * 0.6f), p_col, lw, true);
+			draw_line(p_c + Vector2(h * 0.6f, -h * 0.6f), p_c + Vector2(-h * 0.6f, h * 0.6f), p_col, lw, true);
+		} break;
+		case ICON_PLAY: {
+			Vector<Point2> tri;
+			tri.push_back(p_c + Vector2(-h * 0.5f, -h * 0.8f));
+			tri.push_back(p_c + Vector2(h * 0.8f, 0));
+			tri.push_back(p_c + Vector2(-h * 0.5f, h * 0.8f));
+			draw_colored_polygon(tri, p_col);
+		} break;
+		case ICON_PAUSE: {
+			draw_rect(Rect2(p_c + Vector2(-h * 0.55f, -h * 0.7f), Size2(h * 0.4f, h * 1.4f)), p_col);
+			draw_rect(Rect2(p_c + Vector2(h * 0.15f, -h * 0.7f), Size2(h * 0.4f, h * 1.4f)), p_col);
+		} break;
+		case ICON_UNDO: {
+			const Point2 ctr = p_c + Vector2(0, h * 0.1f);
+			draw_arc(ctr, h * 0.6f, -(float)Math::PI, (float)Math::PI * 0.25f, 24, p_col, lw, true);
+			const Point2 tip = ctr + Vector2(-h * 0.6f, 0);
+			Vector<Point2> head;
+			head.push_back(tip + Vector2(-h * 0.3f, 0));
+			head.push_back(tip + Vector2(h * 0.3f, 0));
+			head.push_back(tip + Vector2(0, h * 0.45f));
+			draw_colored_polygon(head, p_col);
+		} break;
+		case ICON_REDO: {
+			const Point2 ctr = p_c + Vector2(0, h * 0.1f);
+			draw_arc(ctr, h * 0.6f, (float)Math::PI * 0.75f, (float)Math::TAU, 24, p_col, lw, true);
+			const Point2 tip = ctr + Vector2(h * 0.6f, 0);
+			Vector<Point2> head;
+			head.push_back(tip + Vector2(-h * 0.3f, 0));
+			head.push_back(tip + Vector2(h * 0.3f, 0));
+			head.push_back(tip + Vector2(0, h * 0.45f));
+			draw_colored_polygon(head, p_col);
+		} break;
+	}
+}
+
 // ---------- Timeline ----------
 
 void VideoTimeline::_notification(int p_what) {
@@ -41,9 +178,11 @@ void VideoTimeline::_notification(int p_what) {
 	Ref<Font> font = get_theme_default_font();
 	const double dur = MAX(dock->get_duration(), 0.1);
 	const float w = get_size().x;
+	const float h = get_size().y;
 
-	draw_rect(Rect2(Vector2(), get_size()), Color(0.09, 0.10, 0.12));
+	draw_rect(Rect2(Vector2(), get_size()), VideoStyle::panel());
 
+	// Penggaris waktu.
 	double step = 1.0;
 	if (dur > 30.0) {
 		step = 5.0;
@@ -52,37 +191,52 @@ void VideoTimeline::_notification(int p_what) {
 	}
 	for (double t = 0.0; t <= dur; t += step) {
 		const float x = w * t / dur;
-		draw_line(Vector2(x, 0), Vector2(x, get_size().y), Color(1, 1, 1, 0.07));
-		draw_string(font, Vector2(x + 3, 17), itos((int)t) + "s", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.55));
+		draw_line(Vector2(x, TOP - 10.0f), Vector2(x, h), Color(1, 1, 1, 0.06));
+		draw_string(font, Vector2(x + 4, 28), itos((int)t) + "s", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.55));
 	}
+	draw_line(Vector2(0, TOP - 2.0f), Vector2(w, TOP - 2.0f), Color(1, 1, 1, 0.10));
 
 	Array &items = dock->get_items();
+	if (items.is_empty()) {
+		draw_string(font, Point2(0, TOP + 56.0f), "Belum ada item. Ketuk Teks, Kotak, atau Gambar di bawah.", HORIZONTAL_ALIGNMENT_CENTER, w, 22, VideoStyle::muted());
+	}
+
 	for (int i = 0; i < items.size(); i++) {
 		Dictionary it = items[i];
 		const float y = TOP + i * ROW_H;
 		const float x1 = w * (double)it.get("start", 0.0) / dur;
 		const float x2 = w * (double)it.get("end", dur) / dur;
-		const Rect2 r(x1, y + 3.0f, MAX(x2 - x1, 10.0f), ROW_H - 8.0f);
-		Color col = Color(0.30, 0.60, 1.0);
+		const Rect2 r(x1, y + 4.0f, MAX(x2 - x1, 14.0f), ROW_H - 10.0f);
+		Color col = VideoStyle::clip_text();
 		const String kind = it.get("type", "text");
 		if (kind == "rect") {
-			col = Color(0.55, 0.45, 0.95);
+			col = VideoStyle::clip_rect();
 		} else if (kind == "image") {
-			col = Color(0.30, 0.78, 0.55);
+			col = VideoStyle::clip_image();
 		}
-		if (i == dock->get_selected()) {
-			col = Color(1.0, 0.83, 0.0);
+		const bool sel = i == dock->get_selected();
+		Ref<StyleBoxFlat> sb = VideoStyle::box(col, 12, 0);
+		if (sel) {
+			sb->set_border_width_all(3);
+			sb->set_border_color(Color(1, 1, 1));
 		}
-		draw_rect(r, col);
-		if (i == dock->get_selected()) {
-			draw_rect(Rect2(r.position.x, r.position.y, 8.0f, r.size.y), Color(0, 0, 0, 0.35));
-			draw_rect(Rect2(r.position.x + r.size.x - 8.0f, r.position.y, 8.0f, r.size.y), Color(0, 0, 0, 0.35));
+		draw_style_box(sb, r);
+		const float pad = sel ? 22.0f : 10.0f;
+		draw_string(font, Vector2(r.position.x + pad, r.position.y + r.size.y / 2.0f + 7.0f), dock->item_label(it), HORIZONTAL_ALIGNMENT_LEFT, MAX(r.size.x - pad * 2.0f, 10.0f), 18, Color(1, 1, 1, 0.97f));
+		if (sel) {
+			const float hw = 14.0f;
+			draw_style_box(VideoStyle::box(Color(1, 1, 1), 7, 0), Rect2(r.position.x, r.position.y, hw, r.size.y));
+			draw_style_box(VideoStyle::box(Color(1, 1, 1), 7, 0), Rect2(r.position.x + r.size.x - hw, r.position.y, hw, r.size.y));
+			const Color grip(0.1, 0.1, 0.12);
+			draw_line(Vector2(r.position.x + hw / 2.0f, r.position.y + r.size.y * 0.3f), Vector2(r.position.x + hw / 2.0f, r.position.y + r.size.y * 0.7f), grip, 2.0f);
+			draw_line(Vector2(r.position.x + r.size.x - hw / 2.0f, r.position.y + r.size.y * 0.3f), Vector2(r.position.x + r.size.x - hw / 2.0f, r.position.y + r.size.y * 0.7f), grip, 2.0f);
 		}
-		draw_string(font, Vector2(r.position.x + 12.0f, y + 29.0f), dock->item_label(it), HORIZONTAL_ALIGNMENT_LEFT, MAX(r.size.x - 20.0f, 10.0f), 16, Color(0, 0, 0));
 	}
 
+	// Garis putih penunjuk waktu.
 	const float px = w * CLAMP(dock->get_time() / dur, 0.0, 1.0);
-	draw_line(Vector2(px, 0), Vector2(px, get_size().y), Color(1.0, 0.3, 0.3), 2.0f);
+	draw_line(Vector2(px, 0), Vector2(px, h), Color(1, 1, 1), 3.0f);
+	draw_circle(Vector2(px, 10), 9.0f, Color(1, 1, 1));
 }
 
 void VideoTimeline::gui_input(const Ref<InputEvent> &p_event) {
@@ -113,9 +267,10 @@ void VideoTimeline::gui_input(const Ref<InputEvent> &p_event) {
 			dock->select_item(row);
 			drag_row = row;
 			const double tpos = pos.x / get_size().x * dur;
-			if (pos.x <= x1 + HANDLE) {
+			const float hz = MIN(HANDLE, (x2 - x1) / 3.0f);
+			if (pos.x <= x1 + hz) {
 				mode = DRAG_TRIM_START;
-			} else if (pos.x >= x2 - HANDLE) {
+			} else if (pos.x >= x2 - hz) {
 				mode = DRAG_TRIM_END;
 			} else {
 				mode = DRAG_MOVE;
@@ -169,6 +324,12 @@ Button *VideoDock::_make_button(const String &p_text, const Callable &p_action, 
 	return b;
 }
 
+VideoToolButton *VideoDock::_make_tool(VideoToolButton::Icon p_icon, const String &p_label, const Callable &p_action) {
+	VideoToolButton *b = memnew(VideoToolButton(p_icon, p_label, p_action));
+	b->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	return b;
+}
+
 Label *VideoDock::_make_caption(VBoxContainer *p_parent, const String &p_text, bool p_accent) {
 	Label *l = memnew(Label);
 	l->set_text(p_text);
@@ -205,7 +366,7 @@ VideoDock::VideoDock() {
 	root->add_theme_constant_override("separation", 8);
 	add_child(root);
 
-	// Bilah atas.
+	// Bilah atas: kembali ke editor, judul, menu proyek, Render.
 	HBoxContainer *top = memnew(HBoxContainer);
 	top->add_theme_constant_override("separation", 8);
 	root->add_child(top);
@@ -215,6 +376,7 @@ VideoDock::VideoDock() {
 	title->add_theme_color_override("font_color", VideoStyle::accent());
 	title->add_theme_font_size_override("font_size", 28);
 	title->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	title->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
 	title->set_vertical_alignment(VERTICAL_ALIGNMENT_CENTER);
 	top->add_child(title);
 	MenuButton *project_menu = memnew(MenuButton);
@@ -225,101 +387,91 @@ VideoDock::VideoDock() {
 	project_menu->get_popup()->add_item("Salin JSON", 2);
 	project_menu->get_popup()->connect("id_pressed", callable_mp(this, &VideoDock::_on_project_menu));
 	top->add_child(project_menu);
-	top->add_child(_make_button("Urung", callable_mp(this, &VideoDock::_on_undo)));
-	top->add_child(_make_button("Ulang", callable_mp(this, &VideoDock::_on_redo)));
 	top->add_child(_make_button("Render", callable_mp(this, &VideoDock::_on_render), true));
 
-	// Isi: kiri (pratinjau, waktu, timeline, alat) dan kanan (panel).
-	HBoxContainer *body = memnew(HBoxContainer);
+	// Isi: HP tegak menumpuk atas-bawah, HP mendatar kiri-kanan (diatur set_portrait).
+	body = memnew(BoxContainer);
+	body->set_vertical(true);
 	body->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 	body->add_theme_constant_override("separation", 10);
 	root->add_child(body);
 
-	VBoxContainer *left = memnew(VBoxContainer);
-	left->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	left->add_theme_constant_override("separation", 8);
-	body->add_child(left);
+	// Kolom pratinjau: pratinjau besar, lalu waktu, putar, urung/ulang.
+	left_col = memnew(VBoxContainer);
+	left_col->add_theme_constant_override("separation", 6);
+	body->add_child(left_col);
 
 	preview = memnew(VideoPreview);
 	preview->set_dock(this);
 	preview->set_v_size_flags(Control::SIZE_EXPAND_FILL);
-	left->add_child(preview);
+	left_col->add_child(preview);
 
 	HBoxContainer *transport = memnew(HBoxContainer);
 	transport->add_theme_constant_override("separation", 8);
-	left->add_child(transport);
-	play_button = _make_button("Putar", callable_mp(this, &VideoDock::_on_play), true);
-	play_button->set_custom_minimum_size(Size2(130, 48));
-	transport->add_child(play_button);
-	time_slider = memnew(HSlider);
-	time_slider->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	time_slider->set_v_size_flags(Control::SIZE_SHRINK_CENTER);
-	time_slider->set_min(0.0);
-	time_slider->set_max(10.0);
-	time_slider->set_step(0.05);
-	time_slider->connect(SceneStringName(value_changed), callable_mp(this, &VideoDock::_on_slider));
-	transport->add_child(time_slider);
+	left_col->add_child(transport);
 	time_label = memnew(Label);
+	time_label->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	time_label->set_vertical_alignment(VERTICAL_ALIGNMENT_CENTER);
 	time_label->add_theme_color_override("font_color", VideoStyle::muted());
 	transport->add_child(time_label);
+	play_button = memnew(VideoToolButton(VideoToolButton::ICON_PLAY, String(), callable_mp(this, &VideoDock::_on_play)));
+	play_button->set_custom_minimum_size(Size2(96, 72));
+	transport->add_child(play_button);
+	HBoxContainer *history_row = memnew(HBoxContainer);
+	history_row->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	history_row->set_alignment(BoxContainer::ALIGNMENT_END);
+	transport->add_child(history_row);
+	history_row->add_child(memnew(VideoToolButton(VideoToolButton::ICON_UNDO, String(), callable_mp(this, &VideoDock::_on_undo))));
+	history_row->add_child(memnew(VideoToolButton(VideoToolButton::ICON_REDO, String(), callable_mp(this, &VideoDock::_on_redo))));
 
-	ScrollContainer *scroll_t = memnew(ScrollContainer);
-	scroll_t->set_custom_minimum_size(Size2(0, 160));
-	scroll_t->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_DISABLED);
-	left->add_child(scroll_t);
+	// Kolom edit: panggung (timeline atau panel) dan bilah alat di dasar.
+	right_col = memnew(VBoxContainer);
+	right_col->add_theme_constant_override("separation", 8);
+	body->add_child(right_col);
+
+	VBoxContainer *stage = memnew(VBoxContainer);
+	stage->set_v_size_flags(Control::SIZE_EXPAND_FILL);
+	right_col->add_child(stage);
+
+	timeline_scroll = memnew(ScrollContainer);
+	timeline_scroll->set_v_size_flags(Control::SIZE_EXPAND_FILL);
+	timeline_scroll->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_DISABLED);
+	stage->add_child(timeline_scroll);
 	timeline = memnew(VideoTimeline);
 	timeline->set_dock(this);
 	timeline->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	scroll_t->add_child(timeline);
+	timeline_scroll->add_child(timeline);
 
-	HBoxContainer *tools = memnew(HBoxContainer);
-	tools->add_theme_constant_override("separation", 8);
-	left->add_child(tools);
-	Button *b_text = _make_button("+ Teks", callable_mp(this, &VideoDock::_add_item).bind((int)KIND_TEXT));
-	b_text->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	tools->add_child(b_text);
-	Button *b_rect = _make_button("+ Kotak", callable_mp(this, &VideoDock::_add_item).bind((int)KIND_RECT));
-	b_rect->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	tools->add_child(b_rect);
-	Button *b_image = _make_button("+ Gambar", callable_mp(this, &VideoDock::_add_item).bind((int)KIND_IMAGE));
-	b_image->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	tools->add_child(b_image);
-	Button *b_dup = _make_button("Duplikat", callable_mp(this, &VideoDock::_duplicate_item));
-	b_dup->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	tools->add_child(b_dup);
-	Button *b_del = _make_button("Hapus", callable_mp(this, &VideoDock::_delete_item));
-	b_del->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	tools->add_child(b_del);
-
-	// Panel kanan.
-	PanelContainer *sheet = memnew(PanelContainer);
-	sheet->set_custom_minimum_size(Size2(400, 0));
-	body->add_child(sheet);
-	ScrollContainer *scroll = memnew(ScrollContainer);
-	scroll->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_DISABLED);
-	sheet->add_child(scroll);
+	// Panel yang naik dari bawah (menggantikan timeline selagi terbuka).
+	sheet = memnew(PanelContainer);
+	sheet->add_theme_style_override("panel", VideoStyle::box_top(VideoStyle::panel2(), 24, 14));
+	sheet->set_v_size_flags(Control::SIZE_EXPAND_FILL);
+	sheet->set_visible(false);
+	stage->add_child(sheet);
+	VBoxContainer *sheet_col = memnew(VBoxContainer);
+	sheet_col->add_theme_constant_override("separation", 6);
+	sheet->add_child(sheet_col);
+	HBoxContainer *sheet_head = memnew(HBoxContainer);
+	sheet_col->add_child(sheet_head);
+	sheet_title = memnew(Label);
+	sheet_title->add_theme_color_override("font_color", VideoStyle::accent());
+	sheet_title->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	sheet_title->set_vertical_alignment(VERTICAL_ALIGNMENT_CENTER);
+	sheet_head->add_child(sheet_title);
+	sheet_head->add_child(memnew(VideoToolButton(VideoToolButton::ICON_CLOSE, String(), callable_mp(this, &VideoDock::_open_sheet).bind((int)SHEET_NONE))));
+	ScrollContainer *sheet_scroll = memnew(ScrollContainer);
+	sheet_scroll->set_v_size_flags(Control::SIZE_EXPAND_FILL);
+	sheet_scroll->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_DISABLED);
+	sheet_col->add_child(sheet_scroll);
 	VBoxContainer *box = memnew(VBoxContainer);
 	box->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	box->add_theme_constant_override("separation", 8);
-	scroll->add_child(box);
+	sheet_scroll->add_child(box);
 
-	_make_caption(box, "Proyek", true);
-	_make_caption(box, "Durasi (detik)");
-	f_duration = memnew(SpinBox);
-	f_duration->set_min(1.0);
-	f_duration->set_max(600.0);
-	f_duration->set_step(0.5);
-	f_duration->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-	f_duration->connect(SceneStringName(value_changed), callable_mp(this, &VideoDock::_on_duration));
-	box->add_child(f_duration);
-	box->add_child(memnew(HSeparator));
-
-	_make_caption(box, "Item terpilih", true);
-	no_selection = _make_caption(box, "Ketuk sebuah batang di timeline.");
+	// Isi panel 1: properti item terpilih.
 	props_box = memnew(VBoxContainer);
 	props_box->add_theme_constant_override("separation", 8);
 	box->add_child(props_box);
-
 	f_text_label = _make_caption(props_box, "Teks");
 	f_text = memnew(LineEdit);
 	f_text->connect(SceneStringName(text_changed), callable_mp(this, &VideoDock::_on_text));
@@ -340,9 +492,60 @@ VideoDock::VideoDock() {
 	f_color->connect("color_changed", callable_mp(this, &VideoDock::_on_color));
 	props_box->add_child(f_color);
 
-	box->add_child(memnew(HSeparator));
+	// Isi panel 2: proyek (durasi, warna latar) dan render lewat GitHub.
+	project_box = memnew(VBoxContainer);
+	project_box->add_theme_constant_override("separation", 8);
+	box->add_child(project_box);
+	_make_caption(project_box, "Durasi (detik)");
+	f_duration = memnew(SpinBox);
+	f_duration->set_min(1.0);
+	f_duration->set_max(600.0);
+	f_duration->set_step(0.5);
+	f_duration->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	f_duration->connect(SceneStringName(value_changed), callable_mp(this, &VideoDock::_on_duration));
+	project_box->add_child(f_duration);
+	_make_caption(project_box, "Warna latar");
+	f_bg = memnew(ColorPickerButton);
+	f_bg->set_custom_minimum_size(Size2(0, 48));
+	f_bg->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	f_bg->connect("color_changed", callable_mp(this, &VideoDock::_on_bg_color));
+	project_box->add_child(f_bg);
+	project_box->add_child(memnew(HSeparator));
 	render_panel = memnew(VideoRenderPanel(this));
-	box->add_child(render_panel);
+	project_box->add_child(render_panel);
+
+	// Bilah alat bawah: alat umum, atau alat item bila ada yang terpilih.
+	PanelContainer *tool_panel = memnew(PanelContainer);
+	tool_panel->add_theme_style_override("panel", VideoStyle::box(VideoStyle::panel(), 18, 6));
+	right_col->add_child(tool_panel);
+
+	main_tools = memnew(ScrollContainer);
+	main_tools->set_vertical_scroll_mode(ScrollContainer::SCROLL_MODE_DISABLED);
+	main_tools->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_SHOW_NEVER);
+	tool_panel->add_child(main_tools);
+	HBoxContainer *mt = memnew(HBoxContainer);
+	mt->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	mt->add_theme_constant_override("separation", 6);
+	main_tools->add_child(mt);
+	mt->add_child(_make_tool(VideoToolButton::ICON_TEXT, "Teks", callable_mp(this, &VideoDock::_add_item).bind((int)KIND_TEXT)));
+	mt->add_child(_make_tool(VideoToolButton::ICON_RECT, "Kotak", callable_mp(this, &VideoDock::_add_item).bind((int)KIND_RECT)));
+	mt->add_child(_make_tool(VideoToolButton::ICON_IMAGE, "Gambar", callable_mp(this, &VideoDock::_add_item).bind((int)KIND_IMAGE)));
+	mt->add_child(_make_tool(VideoToolButton::ICON_BACKGROUND, "Latar", callable_mp(this, &VideoDock::_open_sheet).bind((int)SHEET_PROJECT)));
+	mt->add_child(_make_tool(VideoToolButton::ICON_DURATION, "Durasi", callable_mp(this, &VideoDock::_open_sheet).bind((int)SHEET_PROJECT)));
+
+	item_tools = memnew(ScrollContainer);
+	item_tools->set_vertical_scroll_mode(ScrollContainer::SCROLL_MODE_DISABLED);
+	item_tools->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_SHOW_NEVER);
+	tool_panel->add_child(item_tools);
+	HBoxContainer *it_row = memnew(HBoxContainer);
+	it_row->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	it_row->add_theme_constant_override("separation", 6);
+	item_tools->add_child(it_row);
+	it_row->add_child(_make_tool(VideoToolButton::ICON_BACK, "Kembali", callable_mp(this, &VideoDock::select_item).bind(-1)));
+	it_row->add_child(_make_tool(VideoToolButton::ICON_EDIT, "Edit", callable_mp(this, &VideoDock::_open_sheet).bind((int)SHEET_ITEM)));
+	it_row->add_child(_make_tool(VideoToolButton::ICON_SPLIT, "Pisah", callable_mp(this, &VideoDock::_split_item)));
+	it_row->add_child(_make_tool(VideoToolButton::ICON_COPY, "Salin", callable_mp(this, &VideoDock::_duplicate_item)));
+	it_row->add_child(_make_tool(VideoToolButton::ICON_DELETE, "Hapus", callable_mp(this, &VideoDock::_delete_item)));
 
 	// Status.
 	status = memnew(Label);
@@ -360,7 +563,22 @@ VideoDock::VideoDock() {
 	save_timer->connect("timeout", callable_mp(this, &VideoDock::_save_scene));
 	add_child(save_timer);
 
+	set_portrait(true);
+	_open_sheet(SHEET_NONE);
 	_load_scene();
+}
+
+void VideoDock::set_portrait(bool p_portrait) {
+	portrait = p_portrait;
+	body->set_vertical(p_portrait);
+	preview->set_custom_minimum_size(Size2(0, p_portrait ? 470 : 200));
+	left_col->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	left_col->set_v_size_flags(p_portrait ? Control::SIZE_FILL : Control::SIZE_EXPAND_FILL);
+	left_col->set_stretch_ratio(1.4f);
+	right_col->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	right_col->set_v_size_flags(Control::SIZE_EXPAND_FILL);
+	right_col->set_stretch_ratio(1.0f);
+	right_col->set_custom_minimum_size(p_portrait ? Size2() : Size2(520, 0));
 }
 
 // ---------- Data ----------
@@ -414,8 +632,7 @@ void VideoDock::_apply_scene(const Dictionary &p_scene) {
 	}
 	selected = -1;
 	preview->clear_cache();
-	f_duration->set_value_no_signal(get_duration());
-	time_slider->set_max(get_duration());
+	_fill_project();
 	_refresh();
 	set_time(MIN(current_time, get_duration()));
 }
@@ -554,6 +771,29 @@ void VideoDock::_duplicate_item() {
 	_schedule_save();
 }
 
+// Pisah: memotong item terpilih menjadi dua di posisi garis putih.
+void VideoDock::_split_item() {
+	if (selected < 0 || selected >= items.size()) {
+		return;
+	}
+	Dictionary it = items[selected];
+	const double s = it.get("start", 0.0);
+	const double e = it.get("end", get_duration());
+	const double t = Math::snapped(current_time, 0.1);
+	if (t <= s + 0.1 || t >= e - 0.1) {
+		_say("Geser garis putih ke dalam batang dulu, baru tekan Pisah.");
+		return;
+	}
+	_snapshot();
+	Dictionary second = it.duplicate(true);
+	it["end"] = t;
+	second["start"] = t;
+	items.insert(selected + 1, second);
+	_refresh();
+	select_item(selected + 1);
+	_schedule_save();
+}
+
 void VideoDock::_delete_item() {
 	if (selected < 0 || selected >= items.size()) {
 		return;
@@ -573,7 +813,7 @@ void VideoDock::_redraw_all() {
 }
 
 void VideoDock::_refresh() {
-	timeline->set_custom_minimum_size(Size2(0, VideoTimeline::TOP + items.size() * VideoTimeline::ROW_H + 12));
+	timeline->set_custom_minimum_size(Size2(0, MAX(VideoTimeline::TOP + items.size() * VideoTimeline::ROW_H + 12.0f, 130.0f)));
 	if (selected >= items.size()) {
 		selected = -1;
 	}
@@ -595,16 +835,42 @@ void VideoDock::timeline_changed() {
 
 void VideoDock::set_time(double p_time) {
 	current_time = CLAMP(p_time, 0.0, get_duration());
-	time_slider->set_value_no_signal(current_time);
-	time_label->set_text(vformat("%.1f / %.1f s", current_time, get_duration()));
+	time_label->set_text(_fmt_time(current_time) + " / " + _fmt_time(get_duration()));
 	_redraw_all();
 }
 
+// Bilah alat: alat umum bila tidak ada item terpilih, alat item bila ada.
+void VideoDock::_update_toolbar() {
+	const bool has = selected >= 0 && selected < items.size();
+	main_tools->set_visible(!has);
+	item_tools->set_visible(has);
+	if (!has && sheet_mode == SHEET_ITEM) {
+		_open_sheet(SHEET_NONE);
+	}
+}
+
+// Membuka atau menutup panel bawah. Selagi terbuka, panel menggantikan timeline.
+void VideoDock::_open_sheet(int p_mode) {
+	sheet_mode = (SheetMode)p_mode;
+	const bool open = sheet_mode != SHEET_NONE;
+	sheet->set_visible(open);
+	timeline_scroll->set_visible(!open);
+	props_box->set_visible(sheet_mode == SHEET_ITEM);
+	project_box->set_visible(sheet_mode == SHEET_PROJECT);
+	sheet_title->set_text(sheet_mode == SHEET_ITEM ? "Edit item" : "Proyek dan render");
+}
+
+void VideoDock::_fill_project() {
+	updating = true;
+	f_duration->set_value_no_signal(get_duration());
+	f_bg->set_pick_color(get_background());
+	updating = false;
+}
+
 void VideoDock::_fill_form() {
+	_update_toolbar();
 	updating = true;
 	const bool ok = selected >= 0 && selected < items.size();
-	props_box->set_visible(ok);
-	no_selection->set_visible(!ok);
 	if (ok) {
 		Dictionary it = items[selected];
 		const String kind = it.get("type", "text");
@@ -643,16 +909,29 @@ void VideoDock::_on_exit() {
 	}
 }
 
+// Tombol Render di bilah atas: simpan, lalu buka panel proyek (token GitHub dan tombol Kirim & Render ada di sana).
 void VideoDock::_on_render() {
 	_save_scene();
-	render_panel->request_render();
+	_open_sheet(SHEET_PROJECT);
 }
 
 void VideoDock::_on_duration(double p_value) {
+	if (updating) {
+		return;
+	}
 	_snapshot_soon();
 	meta["duration"] = p_value;
-	time_slider->set_max(p_value);
 	set_time(MIN(current_time, p_value));
+	_schedule_save();
+}
+
+void VideoDock::_on_bg_color(const Color &p_color) {
+	if (updating) {
+		return;
+	}
+	_snapshot_soon();
+	meta["background"] = "#" + p_color.to_html(false);
+	_redraw_all();
 	_schedule_save();
 }
 
@@ -704,20 +983,16 @@ void VideoDock::_on_color(const Color &p_color) {
 	_schedule_save();
 }
 
-void VideoDock::_on_slider(double p_value) {
-	set_time(p_value);
-}
-
 void VideoDock::_on_play() {
 	if (play_timer->is_stopped()) {
 		if (current_time >= get_duration() - 0.05) {
 			set_time(0.0);
 		}
 		play_timer->start();
-		play_button->set_text("Jeda");
+		play_button->set_icon_kind(VideoToolButton::ICON_PAUSE);
 	} else {
 		play_timer->stop();
-		play_button->set_text("Putar");
+		play_button->set_icon_kind(VideoToolButton::ICON_PLAY);
 	}
 }
 
@@ -725,6 +1000,6 @@ void VideoDock::_on_tick() {
 	set_time(current_time + 1.0 / 30.0);
 	if (current_time >= get_duration()) {
 		play_timer->stop();
-		play_button->set_text("Putar");
+		play_button->set_icon_kind(VideoToolButton::ICON_PLAY);
 	}
 }
