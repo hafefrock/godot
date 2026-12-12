@@ -598,6 +598,14 @@ abstract class BaseGodotEditor : GodotActivity(), GameMenuFragment.GameMenuListe
 
 	override fun onGodotMainLoopStarted() {
 		super.onGodotMainLoopStarted()
+		val initialOrientation = resources.configuration.orientation
+		if (!isLargeScreen &&
+				(initialOrientation == Configuration.ORIENTATION_PORTRAIT || initialOrientation == Configuration.ORIENTATION_LANDSCAPE)) {
+			currentOrientation = initialOrientation
+			godot?.runOnRenderThread {
+				EditorUtils.orientationChanged(initialOrientation == Configuration.ORIENTATION_PORTRAIT)
+			}
+		}
 		runOnUiThread {
 			// Hide the loading indicator
 			editorLoadingIndicator?.visibility = View.GONE
