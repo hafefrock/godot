@@ -56,7 +56,7 @@ Arah gaya visual awal: workspace abu-abu gelap, teks dan ikon berkontras tinggi,
 
 | Tahap | Fokus | Status |
 |---|---|---|
-| 0 | Roadmap, aturan branch, dan aturan kemajuan | Dokumen selesai; merge ke `master` pending |
+| 0 | Roadmap, aturan branch, dan aturan kemajuan | Roadmap dan aturan branch digabung ke `master` melalui PR #3 |
 | 1 | Baseline, perangkat uji, dan spesifikasi penerimaan | Belum mulai |
 | 2 | Orientasi dan fondasi tata letak adaptif | Belum mulai |
 | 3 | Shell editor, dock, dan navigasi panel | Belum mulai |
@@ -243,7 +243,7 @@ Tambahkan satu baris untuk setiap tugas yang selesai atau terhalang. Jangan menc
 |---|---|---|---|
 | 2026-12-13 | Tahap 0 — roadmap awal dan aturan kemajuan | Dokumen ini dibuat; implementasi belum dimulai | Selesai |
 | 2026-12-13 | Tahap 0 — arah visual CapCut-inspired | Panduan mobile dan catatan perubahan UI CapCut ditinjau; roadmap diperbarui tanpa perubahan source code | Selesai |
-| 2026-12-13 | Tahap 0 — branch kerja dan aturan merge | Branch `android-studio`; target remote `master`; [PR #3](https://github.com/hafefrock/godot/pull/3) | CI awal memicu koreksi otomatis codespell pada istilah Indonesia; redaksi diperbaiki, menunggu CI ulang |
+| 2026-12-13 | Tahap 0 — integrasi roadmap dan validasi | [PR #3](https://github.com/hafefrock/godot/pull/3); commit `ec6440e`; merge `3d8f01f`; codespell dan git diff --check pada working copy lulus; static checks, Android Editor, template arm32/arm64 lulus | Selesai; Android Editor lulus setelah rerun usai kegagalan resolusi plugin Gradle pada percobaan pertama |
 
 ## Temuan audit yang menjadi alasan urutan kerja
 
