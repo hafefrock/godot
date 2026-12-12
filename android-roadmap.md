@@ -105,8 +105,10 @@ Bagian ini memuat spesifikasi perencanaan yang sudah disusun. Belum ada perubaha
 
 #### Referensi CapCut yang diperiksa
 
-- Listing resmi [Google Play Indonesia](https://play.google.com/store/apps/details?id=com.lemon.lvoverseas&hl=id&gl=ID) diperiksa pada 13 Desember 2026 dan mencatat pembaruan aplikasi pada 2 November 2026. Listing yang dapat diperiksa tidak menampilkan nomor versi terpasang; versi pada perangkat pengguna dan screenshot aplikasi masih perlu dicatat.
-- [Panduan resmi CapCut Mobile](https://www.capcut.com/resource/capcut-tutorial-for-beginners) menjelaskan alur membuat proyek baru, memilih media, mengetuk klip pada timeline untuk membuka opsi edit kontekstual, lalu mengekspor dari tombol di bagian atas.
+- Listing resmi [Google Play Indonesia](https://play.google.com/store/apps/details?id=com.lemon.lvoverseas&hl=id&gl=ID) diperiksa pada 13 Desember 2026. Halaman menampilkan pembaruan 12 Desember 2026 dan galeri 13 screenshot, tetapi tidak menampilkan nomor versi yang terpasang pada perangkat pengguna.
+- Screenshot publik mobile yang relevan: [1 — beranda dan navigasi bawah](https://play-lh.googleusercontent.com/Wjt6xuAWyuuTHlu3N6EB4J-LnKwSdWHEoAUMkKnaqeQMhEzZTtc61RNl4WFTcwb4gGsPgoSzrUGErX5s9VVpZQ=w526-h296-rw), [4 — editor chroma dan toolbar kontekstual](https://play-lh.googleusercontent.com/twEGA6SjrsUjdnJw4fBhsdPK-uB1K5TvXVd6Q2l4JjdWtTT4KBHHbujNrbSJDFHf7YooVL20Q5t_DlnEFYJK6Q=w526-h296-rw), [5 — subtitle dan alat teks](https://play-lh.googleusercontent.com/2FM9Wmnxim39Wv5HclAaO8mqfaHSyrBGMH8sKSNfaC6a5vTHbjKsbIf5LFQCXGfRJCyHFSxVMrEdYQmJZxr_=w526-h296-rw), [7 — efek dan filter](https://play-lh.googleusercontent.com/x5cZQ10NkmLzbsKcQnlOmL_BI6TKpHtIIEk5XOfzbMIYoSTV4C-jnQw-EtXBZFx869LeuBXdC1m6R6UJynYQhHc=w526-h296-rw), dan [8 — alat animasi transisi](https://play-lh.googleusercontent.com/zwlRYowl2HnYGv2RM2iFGG4J_JIAGN75ZfAxh6YoOfKEXGgXCIzFAssqh-Pi2a0fFdNhZQV0BbA_iXfxGp96Cg=w526-h296-rw). Screenshot 9–13 menampilkan promosi desktop/web, bukan layout Android.
+- Galeri publik menunjukkan navigasi bawah pada beranda serta panel alat kontekstual pada beberapa layar edit. Screenshot tersebut adalah materi promosi, bukan rekaman aplikasi yang terpasang atau bukti versi tertentu; gunakan pola hierarki dan kontrolnya saja, bukan sebagai aset produk.
+- [Panduan resmi CapCut Mobile](https://www.capcut.com/resource/capcut-tutorial-for-beginners) (diterbitkan 2 Desember 2026) menjelaskan alur membuat proyek baru, memilih media, mengetuk klip pada timeline untuk membuka opsi edit kontekstual, lalu mengekspor dari tombol di bagian atas.
 - [Catatan resmi perubahan UI CapCut](https://www.capcut.com/help/capcut-ui-update-changes) menyebut posisi tool, tombol, dan menu dapat berubah setelah pembaruan. Karena itu, pola alur dipakai sebagai referensi dan tampilan final harus diverifikasi pada versi yang benar-benar diamati.
 
 #### Peta adaptasi pola CapCut ke Godot
@@ -153,7 +155,7 @@ Pengguna belum menyetujui kriteria ini. Kriteria tetap berstatus usulan sampai d
 #### Hal yang masih menghalangi gerbang Tahap 1
 
 - Rekaman layar Godot untuk daftar halaman pada checklist belum diambil dari build yang sesuai dengan baseline source.
-- Versi CapCut yang terpasang dan screenshot workspace/alat kontekstual belum diperoleh dari perangkat Android.
+- Versi CapCut yang terpasang belum diketahui. Galeri resmi menyediakan screenshot publik untuk pola UI mobile, tetapi belum ada bukti workspace dari instalasi lokal atau screenshot versi yang terpasang.
 - Jalur emulator dan perangkat fisik, termasuk model, resolusi, OS, skala, mode navigasi, dan IME, belum tersedia di sandbox.
 - Breakpoint belum boleh ditetapkan sebelum area konten dan ukuran komponen Godot diukur.
 - Kriteria penerimaan masih menunggu persetujuan pengguna.
