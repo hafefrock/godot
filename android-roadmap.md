@@ -1,6 +1,6 @@
 # Roadmap UI Editor Godot untuk Ponsel Android
 
-**Status:** perencanaan awal selesai; implementasi belum dimulai.
+**Status:** Tahap 0 selesai; Tahap 1 sedang dikerjakan. Implementasi UI belum dimulai.
 
 **Cakupan:** editor Godot Engine pada ponsel Android, dalam portrait dan landscape. Ini roadmap untuk source code engine Godot, bukan proyek game.
 
@@ -57,7 +57,7 @@ Arah gaya visual awal: workspace abu-abu gelap, teks dan ikon berkontras tinggi,
 | Tahap | Fokus | Status |
 |---|---|---|
 | 0 | Roadmap, aturan branch, dan aturan kemajuan | Roadmap dan aturan branch digabung ke `master` melalui PR #3 |
-| 1 | Baseline, perangkat uji, dan spesifikasi penerimaan | Belum mulai |
+| 1 | Baseline, perangkat uji, dan spesifikasi penerimaan | Berjalan; spesifikasi awal tercatat, gerbang visual dan perangkat masih tertunda |
 | 2 | Orientasi dan fondasi tata letak adaptif | Belum mulai |
 | 3 | Shell editor, dock, dan navigasi panel | Belum mulai |
 | 4 | Viewport 2D/3D dan toolbar | Belum mulai |
@@ -82,16 +82,81 @@ Arah gaya visual awal: workspace abu-abu gelap, teks dan ikon berkontras tinggi,
 
 - [ ] Catat commit baseline dan buat rekaman tampilan saat ini untuk Project Manager, editor utama, 2D, 3D, Script, Scene Tree, FileSystem, Inspector, Output/Debugger, Import, Project Settings, FileDialog, Export, serta dialog konfirmasi.
 - [ ] Periksa versi CapCut Android yang tersedia saat desain dimulai; catat versi, tanggal, alur masuk proyek, layar kerja, bar alat kontekstual, orientasi, warna, ikon/label, dan hierarki panel. Ambil screenshot referensi untuk validasi desain; gunakan hanya sebagai pola, bukan aset produk.
-- [ ] Buat peta adaptasi CapCut → Godot yang menjelaskan apa yang dipinjam sebagai pola, apa yang berbeda karena model kerja engine, dan bagaimana pengguna menemukan panel/aksi Godot.
-- [ ] Susun matriks perangkat uji yang mencakup ponsel berlayar sempit dan lebar, portrait dan landscape, beberapa ukuran layar efektif, densitas/skala UI, cutout, navigasi perangkat, dan keyboard virtual.
-- [ ] Tentukan versi Android minimum/target yang benar-benar akan didukung berdasarkan konfigurasi build Godot saat pengerjaan dimulai.
+- [x] Buat peta adaptasi CapCut → Godot yang menjelaskan apa yang dipinjam sebagai pola, apa yang berbeda karena model kerja engine, dan bagaimana pengguna menemukan panel/aksi Godot.
+- [x] Susun matriks perangkat uji yang mencakup ponsel berlayar sempit dan lebar, portrait dan landscape, beberapa ukuran layar efektif, densitas/skala UI, cutout, navigasi perangkat, dan keyboard virtual.
+- [x] Tentukan versi Android minimum/target yang benar-benar akan didukung berdasarkan konfigurasi build Godot saat pengerjaan dimulai.
 - [ ] Pastikan tersedia paling tidak satu jalur pengujian pada emulator dan satu jalur pengujian pada perangkat fisik; catat model, resolusi, versi OS, skala, dan IME.
 - [ ] Tetapkan ukuran layar efektif dan breakpoint adaptif berdasarkan pengukuran UI Godot, bukan menyalin angka mentah dari resolusi piksel perangkat.
-- [ ] Buat skenario tugas pengguna yang mewakili membuka proyek, memilih scene, mengedit 2D/3D, mengubah properti, menyunting script, menjalankan proyek, serta mengakses Output dan Debugger.
+- [x] Buat skenario tugas pengguna yang mewakili membuka proyek, memilih scene, mengedit 2D/3D, mengubah properti, menyunting script, menjalankan proyek, serta mengakses Output dan Debugger.
 - [ ] Sepakati kriteria bersama: tidak ada kontrol utama yang hilang, tertutup, atau berada di luar area aman; tidak ada teks/tombol yang tak dapat dijangkau; orientasi dapat diubah; alur utama dapat diselesaikan dengan sentuhan.
 - [ ] Simpan hasil baseline dan keputusan desain agar perubahan setelahnya dapat dibandingkan dengan kondisi awal.
 
 **Gerbang selesai:** matriks uji, skenario, baseline visual, dan kriteria penerimaan disetujui sebelum pekerjaan layout dimulai.
+
+### Hasil awal Tahap 1
+
+Bagian ini memuat spesifikasi perencanaan yang sudah disusun. Belum ada perubahan source code UI dan gerbang Tahap 1 belum terpenuhi.
+
+#### Baseline source dan konfigurasi Android
+
+- Commit baseline audit adalah [`c77405bd71ecf471d8be804fd299f8119b534ed2`](https://github.com/hafefrock/godot/commit/c77405bd71ecf471d8be804fd299f8119b534ed2). Branch `android-studio` dimulai dari commit `50f5b2f`; pemeriksaan menunjukkan konfigurasi Android Editor yang dirujuk di bawah tidak berubah sejak baseline.
+- Flavor Android pada aplikasi Godot Android Editor memakai `minSdk 24`, `targetSdk 36`, dan `compileSdk 36`. Nilai tersebut tercatat pada [config.gradle](platform/android/java/app/config.gradle#L1-L9) dan diterapkan pada [build.gradle Android Editor](platform/android/java/editor/build.gradle#L72-L85). Nilai ini adalah baseline build, bukan keputusan untuk menaikkan atau menurunkan dukungan Android.
+- Tangkapan layar baseline Godot belum tersedia. Sandbox ini tidak memiliki Android SDK, `adb`, emulator, atau `/dev/kvm`, dan tidak ada perangkat fisik yang terhubung.
+
+#### Referensi CapCut yang diperiksa
+
+- Listing resmi [Google Play Indonesia](https://play.google.com/store/apps/details?id=com.lemon.lvoverseas&hl=id&gl=ID) diperiksa pada 13 Desember 2026 dan mencatat pembaruan aplikasi pada 2 November 2026. Listing yang dapat diperiksa tidak menampilkan nomor versi terpasang; versi pada perangkat pengguna dan screenshot aplikasi masih perlu dicatat.
+- [Panduan resmi CapCut Mobile](https://www.capcut.com/resource/capcut-tutorial-for-beginners) menjelaskan alur membuat proyek baru, memilih media, mengetuk klip pada timeline untuk membuka opsi edit kontekstual, lalu mengekspor dari tombol di bagian atas.
+- [Catatan resmi perubahan UI CapCut](https://www.capcut.com/help/capcut-ui-update-changes) menyebut posisi tool, tombol, dan menu dapat berubah setelah pembaruan. Karena itu, pola alur dipakai sebagai referensi dan tampilan final harus diverifikasi pada versi yang benar-benar diamati.
+
+#### Peta adaptasi pola CapCut ke Godot
+
+| Pola editor mobile | Padanan kerja Godot | Adaptasi yang direncanakan |
+|---|---|---|
+| Beranda dan tombol proyek baru | Project Manager | Pertahankan alur buat, buka, dan impor proyek Godot; jangan menyalin susunan atau aset CapCut. |
+| Area pratinjau utama | Viewport 2D/3D atau Script Editor | Jadikan editor aktif sebagai fokus; viewport Godot mengedit scene dan objek, bukan memutar hasil video. |
+| Memilih klip untuk membuka kontrol kontekstual | Memilih node atau objek melalui Scene Tree/viewport | Tampilkan alat yang sesuai seleksi; Inspector tetap menjadi jalur penuh untuk properti node dan resource. |
+| Timeline dan panel alat | Scene Tree, dock, panel bawah; Animation hanya untuk kerja berbasis waktu | Panel Godot dibuka melalui navigasi yang terlihat. Jangan memakai timeline video sebagai navigasi universal. |
+| Aksi akhir di bagian atas | Simpan, Undo/Redo, Run, dan Export Project Godot | Pertahankan aksi editor yang umum dan bedakan Run untuk iterasi dari Export Project untuk build aplikasi. |
+
+#### Matriks perangkat uji yang direncanakan
+
+Ukuran berikut adalah profil jendela konten uji dalam dp setelah inset sistem, bukan breakpoint UI yang sudah diukur. Breakpoint tetap menunggu rekaman baseline dan pengukuran source/UI.
+
+| Profil | Portrait | Landscape | Variasi yang harus dicakup |
+|---|---:|---:|---|
+| Ponsel kompak | 320 × 640 dp | 640 × 320 dp | Densitas emulator target 240 dpi; skala UI Godot default dan lebih besar; cutout ada/tidak; navigasi gesture dan 3 tombol; IME tampil/sembunyi. |
+| Ponsel umum | 360 × 800 dp | 800 × 360 dp | Densitas emulator target 320 dpi; skala UI default; inset status/navigation bar; keyboard virtual saat Script Editor aktif. |
+| Ponsel lebar | 412 × 915 dp | 915 × 412 dp | Densitas emulator target 420 dpi; skala UI default dan lebih besar; cutout; navigasi sistem; IME virtual dan keyboard eksternal. |
+
+Catat resolusi fisik, density, skala display/font Android, skala UI Godot, versi OS, model perangkat, mode navigasi, dan IME pada eksekusi pengujian. Profil di atas belum dijalankan pada emulator atau perangkat fisik.
+
+#### Skenario tugas pengguna
+
+1. Buka proyek yang sudah ada melalui Project Manager, lalu buka scene utama.
+2. Temukan scene dan resource melalui FileSystem, pilih node di Scene Tree, lalu ubah posisi atau skala objek di editor 2D.
+3. Beralih ke editor 3D, pilih node, lakukan transformasi, dan tinjau propertinya di Inspector.
+4. Ubah satu properti node, simpan scene, dan pastikan perubahan tetap ada setelah berpindah panel.
+5. Buka script, ubah kode, gunakan keyboard virtual, simpan, dan jalankan proyek.
+6. Saat proyek berjalan atau gagal, buka Output dan Debugger, baca pesan, lalu kembali ke editor.
+7. Ulangi alur utama dalam portrait dan landscape setelah pengujian perangkat tersedia.
+
+#### Kriteria penerimaan yang menunggu persetujuan
+
+- Seluruh kontrol utama tetap terlihat dan dapat dijangkau dalam area konten aman; sistem bar, cutout, dan keyboard tidak menutup aksi yang sedang dibutuhkan.
+- Tugas membuka proyek, mengedit 2D/3D, mengubah properti, mengedit script, menjalankan proyek, dan memeriksa Output/Debugger dapat diselesaikan dengan sentuhan dalam portrait maupun landscape.
+- Pengguna dapat mengganti orientasi tanpa kehilangan proyek aktif, perubahan script, pilihan penting, atau konteks editor.
+- Semua panel utama memiliki jalur buka/tutup yang tampak; drag splitter bukan satu-satunya cara mencapai panel.
+
+Pengguna belum menyetujui kriteria ini. Kriteria tetap berstatus usulan sampai disetujui bersama.
+
+#### Hal yang masih menghalangi gerbang Tahap 1
+
+- Rekaman layar Godot untuk daftar halaman pada checklist belum diambil dari build yang sesuai dengan baseline source.
+- Versi CapCut yang terpasang dan screenshot workspace/alat kontekstual belum diperoleh dari perangkat Android.
+- Jalur emulator dan perangkat fisik, termasuk model, resolusi, OS, skala, mode navigasi, dan IME, belum tersedia di sandbox.
+- Breakpoint belum boleh ditetapkan sebelum area konten dan ukuran komponen Godot diukur.
+- Kriteria penerimaan masih menunggu persetujuan pengguna.
 
 ## Tahap 2 — Orientasi dan fondasi tata letak adaptif
 
@@ -244,6 +309,8 @@ Tambahkan satu baris untuk setiap tugas yang selesai atau terhalang. Jangan menc
 | 2026-12-13 | Tahap 0 — roadmap awal dan aturan kemajuan | Dokumen ini dibuat; implementasi belum dimulai | Selesai |
 | 2026-12-13 | Tahap 0 — arah visual CapCut-inspired | Panduan mobile dan catatan perubahan UI CapCut ditinjau; roadmap diperbarui tanpa perubahan source code | Selesai |
 | 2026-12-13 | Tahap 0 — integrasi roadmap dan validasi | [PR #3](https://github.com/hafefrock/godot/pull/3); commit `ec6440e`; merge `3d8f01f`; codespell dan git diff --check pada working copy lulus; static checks, Android Editor, template arm32/arm64 lulus | Selesai; Android Editor lulus setelah rerun usai kegagalan resolusi plugin Gradle pada percobaan pertama |
+| 2026-12-13 | Tahap 0 — pembaruan status merge | [PR #4](https://github.com/hafefrock/godot/pull/4); merge commit `50f5b2f` | Selesai |
+| 2026-12-13 | Tahap 1 — baseline source dan spesifikasi awal | Konfigurasi Android Editor dibandingkan dengan baseline; listing Google Play Indonesia dan panduan CapCut resmi diperiksa; peta adaptasi, matriks rencana, serta skenario ditambahkan | Sebagian selesai; tangkapan layar, akses emulator/perangkat fisik, breakpoint, dan persetujuan kriteria masih tertunda |
 
 ## Temuan audit yang menjadi alasan urutan kerja
 
