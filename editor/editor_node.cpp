@@ -8581,6 +8581,7 @@ void EditorNode::_screen_orientation_changed(int p_new_orientation) {
 	if (editor_main_screen) {
 		editor_main_screen->set_tabs_position(portrait_mode ? TabContainer::POSITION_BOTTOM : TabContainer::POSITION_TOP);
 	}
+	last_vk_height = -1;
 	vk_spacer->set_custom_minimum_size(Size2()); // Reset size.
 }
 #endif
