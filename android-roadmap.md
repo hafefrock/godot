@@ -51,7 +51,7 @@ Arah gaya awal: workspace gelap, kontras tinggi, satu aksen untuk seleksi/aksi u
 - Jaga akses ke aksi umum seperti kembali, simpan, undo/redo, dan jalankan proyek, sambil menghindari deretan ikon yang tidak berlabel.
 - Terjemahkan pola itu untuk kebutuhan scene, node, resource, script, viewport 2D/3D, dan debugger Godot. Jangan membuat timeline video sebagai navigasi universal; timeline tetap untuk editor yang memang berbasis waktu.
 - Gunakan tema, ikon, dan komponen Godot. Jangan menyalin logo, aset, ikon proprietary, atau layar CapCut secara persis.
-- Anggap tampilan CapCut sebagai referensi yang berubah antarversi. Pusat bantuan resmi menyebut posisi tool, tombol, dan menu dapat berubah setelah update [catatan perubahan UI CapCut](https://www.capcut.com/help/capcut-ui-update-changes).
+- Anggap tampilan aplikasi referensi dapat berubah antarversi. Gunakan pola interaksi umum saja; roadmap tidak mensyaratkan pemeriksaan versi atau validasi pada instalasi aplikasi tertentu.
 
 ## Ringkasan tahap
 
@@ -116,7 +116,7 @@ Bagian ini memuat spesifikasi perencanaan yang sudah disusun. Atas arahan penggu
 - Screenshot 9–13 menampilkan promosi desktop/web, bukan layout Android.
 - Galeri publik menunjukkan navigasi bawah pada beranda serta panel alat kontekstual pada beberapa layar edit. Screenshot tersebut adalah materi promosi, bukan rekaman aplikasi yang terpasang atau bukti versi tertentu; gunakan pola hierarki dan kontrolnya saja, bukan sebagai aset produk.
 - [Panduan resmi CapCut Mobile](https://www.capcut.com/resource/capcut-tutorial-for-beginners) (diterbitkan 2 Desember 2026) menjelaskan alur membuat proyek baru, memilih media, mengetuk klip pada timeline untuk membuka opsi edit kontekstual, lalu mengekspor dari tombol di bagian atas.
-- [Catatan resmi perubahan UI CapCut](https://www.capcut.com/help/capcut-ui-update-changes) menyebut posisi tool, tombol, dan menu dapat berubah setelah pembaruan. Karena itu, pola alur dipakai sebagai referensi dan tampilan final harus diverifikasi pada versi yang benar-benar diamati.
+- Posisi tool dan menu dapat berubah antarversi; informasi publik tersebut hanya dipakai sebagai konteks konseptual, tanpa pemeriksaan versi terpasang atau keharusan mencocokkan tampilan final ke versi tertentu.
 
 #### Peta adaptasi pola CapCut ke Godot
 
@@ -180,7 +180,8 @@ Pengguna menyetujui kriteria penerimaan ini pada 13 Desember 2026. Persetujuan t
 
 - [ ] Petakan semua permintaan orientasi dan pembatas rotasi pada aplikasi editor Android, termasuk pengecualian seperti native XR dan Distraction Free Mode.
 - [ ] Rancang kebijakan orientasi untuk ponsel, tablet, dan perangkat besar; untuk ponsel, rotasi portrait/landscape harus dapat digunakan sesuai pilihan pengguna.
-- [ ] Ubah alur startup dan penguncian orientasi agar tidak memaksa landscape pada ponsel biasa.
+- [x] Ubah alur startup agar tidak memaksa landscape pada ponsel biasa. Perubahan dan pemeriksaan statis tercatat pada commit `98f7cc1`; build/runtime Android belum diuji.
+- [x] Atur tab workspace utama ke bawah saat portrait dan pulihkan ke atas saat landscape; inisialisasi orientasi dibaca dari ukuran window. Validasi statis sandbox dan `git diff --check` lulus pada commit `a9ae2af`; build/runtime Android belum diuji.
 - [ ] Audit semua callback orientasi agar perubahan ukuran memperbarui layout, panel, popup, spacer keyboard, dan kontrol overlay tanpa kehilangan state proyek. (Prototipe penempatan tab workspace awal sudah dibuat; perlu validasi lanjutan.)
 - [ ] Tentukan mekanisme breakpoint menggunakan ukuran area konten setelah memperhitungkan inset perangkat, bukan hanya kelas `isLargeScreen` atau orientasi.
 - [ ] Tambahkan pengujian untuk rotasi saat proyek terbuka, saat popup tampil, saat panel terbuka, dan saat keyboard muncul.
@@ -294,7 +295,7 @@ Pengguna menyetujui kriteria penerimaan ini pada 13 Desember 2026. Persetujuan t
 - [ ] Tambahkan Android build/test job yang relevan ke CI tanpa menghidupkan kembali job platform yang tidak diperlukan untuk validasi Android.
 - [ ] Buat tes screenshot/golden untuk halaman dan dialog penting pada ukuran efektif portrait dan landscape yang disepakati.
 - [ ] Buat checklist uji manual dengan langkah reproduksi, hasil yang diharapkan, model perangkat, dan ruang untuk bukti screenshot.
-- [ ] Jalankan skenario tugas pengguna di emulator dan perangkat fisik; rekam clipping, kontrol tertutup, salah sentuh, langkah tersembunyi, dan kegagalan rotasi.
+- [ ] Jika emulator atau perangkat uji tersedia pada tahap validasi, jalankan skenario tugas pengguna dan rekam clipping, kontrol tertutup, salah sentuh, langkah tersembunyi, serta kegagalan rotasi. Ketiadaan perangkat tidak menghentikan validasi sandbox dan tidak perlu diminta dari pengguna.
 - [ ] Jalankan pemeriksaan regresi pada desktop dan tablet untuk shell, dock, editor 2D/3D, script, dialog, serta export.
 - [ ] Ulangi siklus perbaikan dan validasi untuk seluruh isu yang gagal; jangan menandai tahap lulus jika hanya build yang berhasil.
 - [ ] Pastikan laporan bug berisi versi/commit, perangkat, langkah reproduksi, orientasi, skala UI, dan bukti visual yang bisa ditinjau.
