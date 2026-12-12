@@ -310,7 +310,7 @@ Tambahkan satu baris untuk setiap tugas yang selesai atau terhalang. Jangan menc
 | 2026-12-13 | Tahap 0 — arah visual CapCut-inspired | Panduan mobile dan catatan perubahan UI CapCut ditinjau; roadmap diperbarui tanpa perubahan source code | Selesai |
 | 2026-12-13 | Tahap 0 — integrasi roadmap dan validasi | [PR #3](https://github.com/hafefrock/godot/pull/3); commit `ec6440e`; merge `3d8f01f`; codespell dan git diff --check pada working copy lulus; static checks, Android Editor, template arm32/arm64 lulus | Selesai; Android Editor lulus setelah rerun usai kegagalan resolusi plugin Gradle pada percobaan pertama |
 | 2026-12-13 | Tahap 0 — pembaruan status merge | [PR #4](https://github.com/hafefrock/godot/pull/4); merge commit `50f5b2f` | Selesai |
-| 2026-12-13 | Tahap 1 — baseline source dan spesifikasi awal | Konfigurasi Android Editor dibandingkan dengan baseline; listing Google Play Indonesia dan panduan CapCut resmi diperiksa; peta adaptasi, matriks rencana, serta skenario ditambahkan | Sebagian selesai; tangkapan layar, akses emulator/perangkat fisik, breakpoint, dan persetujuan kriteria masih tertunda |
+| 2026-12-13 | Tahap 1 — baseline source dan spesifikasi awal | Commit `457084c`; konfigurasi Android Editor dibandingkan dengan baseline; listing Google Play Indonesia dan panduan CapCut resmi diperiksa; peta adaptasi, matriks rencana, serta skenario ditambahkan; `git diff --check` lulus; source code tidak berubah | Sebagian selesai; tangkapan layar, akses emulator/perangkat fisik, breakpoint, dan persetujuan kriteria masih tertunda |
 
 ## Temuan audit yang menjadi alasan urutan kerja
 
