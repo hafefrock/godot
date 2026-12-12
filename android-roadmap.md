@@ -130,13 +130,13 @@ Bagian ini memuat spesifikasi perencanaan yang sudah disusun. Atas arahan penggu
 
 #### Matriks perangkat uji yang direncanakan
 
-Ukuran berikut adalah profil jendela konten uji dalam dp setelah inset sistem, bukan breakpoint UI yang sudah diukur. Breakpoint tetap menunggu rekaman baseline dan pengukuran source/UI.
+Ukuran berikut adalah profil jendela konten uji dalam dp setelah memperhitungkan inset OS, bukan breakpoint UI yang sudah diukur. Breakpoint tetap menunggu rekaman baseline dan pengukuran source/UI.
 
 | Profil | Portrait | Landscape | Variasi yang harus dicakup |
 |---|---:|---:|---|
 | Ponsel kompak | 320 × 640 dp | 640 × 320 dp | Densitas emulator target 240 dpi; skala UI Godot default dan lebih besar; cutout ada/tidak; navigasi gesture dan 3 tombol; IME tampil/sembunyi. |
 | Ponsel umum | 360 × 800 dp | 800 × 360 dp | Densitas emulator target 320 dpi; skala UI default; inset status/navigation bar; keyboard virtual saat Script Editor aktif. |
-| Ponsel lebar | 412 × 915 dp | 915 × 412 dp | Densitas emulator target 420 dpi; skala UI default dan lebih besar; cutout; navigasi sistem; IME virtual dan keyboard eksternal. |
+| Ponsel lebar | 412 × 915 dp | 915 × 412 dp | Densitas emulator target 420 dpi; skala UI default dan lebih besar; cutout; mode navigasi Android; IME virtual dan keyboard eksternal. |
 
 Catat resolusi fisik, density, skala display/font Android, skala UI Godot, versi OS, model perangkat, mode navigasi, dan IME pada eksekusi pengujian. Profil di atas belum dijalankan pada emulator atau perangkat fisik.
 
@@ -152,7 +152,7 @@ Catat resolusi fisik, density, skala display/font Android, skala UI Godot, versi
 
 #### Kriteria penerimaan yang disetujui
 
-- Seluruh kontrol utama tetap terlihat dan dapat dijangkau dalam area konten aman; sistem bar, cutout, dan keyboard tidak menutup aksi yang sedang dibutuhkan.
+- Seluruh kontrol utama tetap terlihat dan dapat dijangkau dalam area konten aman; status bar, navigation bar, cutout, dan keyboard tidak menutup aksi yang sedang dibutuhkan.
 - Tugas membuka proyek, mengedit 2D/3D, mengubah properti, mengedit script, menjalankan proyek, dan memeriksa Output/Debugger dapat diselesaikan dengan sentuhan dalam portrait maupun landscape.
 - Pengguna dapat mengganti orientasi tanpa kehilangan proyek aktif, perubahan script, pilihan penting, atau konteks editor.
 - Semua panel utama memiliki jalur buka/tutup yang tampak; drag splitter bukan satu-satunya cara mencapai panel.
