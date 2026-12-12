@@ -59,7 +59,7 @@ Arah gaya awal: workspace gelap, kontras tinggi, satu aksen untuk seleksi/aksi u
 |---|---|---|
 | 0 | Roadmap, aturan branch, dan aturan kemajuan | Roadmap dan aturan branch digabung ke `master` melalui PR #3 |
 | 1 | Baseline, perangkat uji, dan spesifikasi penerimaan | Spesifikasi dan kriteria diterima; baseline visual/perangkat ditunda dan tidak menghalangi prototipe atas arahan pengguna |
-| 2 | Orientasi dan fondasi tata letak adaptif | Sedang dikerjakan; landscape lock startup dihapus, validasi runtime belum dilakukan |
+| 2 | Orientasi dan fondasi tata letak adaptif | Sedang dikerjakan; startup orientation, tab workspace, dan inisialisasi Touch Actions Panel ditangani; validasi build/runtime belum dilakukan |
 | 3 | Shell editor, dock, dan navigasi panel | Belum mulai |
 | 4 | Viewport 2D/3D dan toolbar | Belum mulai |
 | 5 | Script editor dan keyboard | Belum mulai |
@@ -182,7 +182,8 @@ Pengguna menyetujui kriteria penerimaan ini pada 13 Desember 2026. Persetujuan t
 - [ ] Rancang kebijakan orientasi untuk ponsel, tablet, dan perangkat besar; untuk ponsel, rotasi portrait/landscape harus dapat digunakan sesuai pilihan pengguna.
 - [x] Ubah alur startup agar tidak memaksa landscape pada ponsel biasa. Perubahan dan pemeriksaan statis tercatat pada commit `98f7cc1`; build/runtime Android belum diuji.
 - [x] Atur tab workspace utama ke bawah saat portrait dan pulihkan ke atas saat landscape; inisialisasi orientasi dibaca dari ukuran window. Validasi statis sandbox dan `git diff --check` lulus pada commit `a9ae2af`; build/runtime Android belum diuji.
-- [ ] Audit semua callback orientasi agar perubahan ukuran memperbarui layout, panel, popup, spacer keyboard, dan kontrol overlay tanpa kehilangan state proyek. (Prototipe penempatan tab workspace awal sudah dibuat; perlu validasi lanjutan.)
+- [x] Inisialisasi Touch Actions Panel dari ukuran window saat masuk tree, bukan hanya menunggu event rotasi; pemeriksaan statis dan `git diff --check` lulus pada commit `a7c47f2`.
+- [ ] Audit semua callback orientasi agar perubahan ukuran memperbarui layout, panel, popup, spacer keyboard, dan kontrol overlay tanpa kehilangan state proyek. (Inisialisasi tab workspace dan Touch Actions Panel sudah ditangani; audit lintas callback dan validasi runtime masih terbuka.)
 - [ ] Tentukan mekanisme breakpoint menggunakan ukuran area konten setelah memperhitungkan inset perangkat, bukan hanya kelas `isLargeScreen` atau orientasi.
 - [ ] Tambahkan pengujian untuk rotasi saat proyek terbuka, saat popup tampil, saat panel terbuka, dan saat keyboard muncul.
 - [ ] Pastikan alur desktop, tablet, native XR, dan orientasi yang memang dikecualikan tetap berjalan sesuai tujuan awal.
@@ -332,6 +333,7 @@ Tambahkan satu baris untuk setiap tugas yang selesai atau terhalang. Jangan menc
 | 2026-12-13 | Tahap 1 — persetujuan kriteria dan audit statis orientasi | Pengguna menyetujui kriteria penerimaan; audit `BaseGodotEditor.kt` dan Android manifest pada `c91f6703c1`; temuan beserta batas validitas dicatat di bagian audit statis; `git diff --check` lulus setelah pembaruan roadmap | Kriteria disetujui; screenshot baseline dan pengukuran breakpoint aktual masih tertunda; akses emulator/perangkat bukan syarat melanjutkan implementasi |
 | 2026-12-13 | Perubahan prioritas — mulai prototipe UI mobile tanpa menunggu perangkat | Arahan pengguna: fokus pada tampilan editor ponsel; CapCut, After Effects, dan Alight Motion hanya referensi; startup editor Android tidak lagi mengunci ponsel ke landscape, dan keluar dari Distraction Free Mode kembali mengikuti pilihan orientasi Android; pemeriksaan statis memastikan landscape lock tidak ada, callback orientasi tetap dipanggil, dan manifest mengizinkan orientasi pengguna | `git diff --check` dan pemeriksaan statis lulus; Gradle berhenti saat konfigurasi karena executable `scons` tidak ditemukan; validasi orientasi runtime belum dijalankan |
 | 2026-12-13 | Tahap 2/3 — posisi tab workspace mengikuti orientasi | `editor/editor_node.cpp`: orientasi awal ditentukan dari dimensi window saat masuk tree; tab workspace diatur ke bawah pada portrait dan ke atas pada landscape; callback rotasi berikutnya tetap memakai sensor orientation; `git diff --check` lulus dan API diverifikasi terhadap source | Validasi statis sandbox lulus; build C++ tidak dapat dijalankan karena `scons` tidak tersedia dan `clang-format` juga tidak terpasang; validasi runtime belum dilakukan |
+| 2026-12-13 | Tahap 2 — inisialisasi Touch Actions Panel | Commit `a7c47f2`; handler `orientation_changed` kini juga dijalankan saat panel masuk tree berdasarkan dimensi window, mengatur orientasi awal tanpa menunggu rotasi; `git diff --check` lulus | Validasi source statis lulus; build/runtime Android belum diuji karena `scons` tidak tersedia; audit callback orientasi yang lain masih berlangsung |
 
 ## Temuan audit yang menjadi alasan urutan kerja
 
