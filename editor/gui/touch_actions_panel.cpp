@@ -46,12 +46,16 @@ void TouchActionsPanel::_notification(int p_what) {
 			DisplayServer::get_singleton()->set_hardware_keyboard_connection_change_callback(callable_mp(this, &TouchActionsPanel::_hardware_keyboard_connected));
 			_hardware_keyboard_connected(DisplayServer::get_singleton()->has_hardware_keyboard());
 			DisplayServer::get_singleton()->connect("orientation_changed", callable_mp(this, &TouchActionsPanel::_screen_orientation_changed));
+			get_viewport()->connect("size_changed", callable_mp(this, &TouchActionsPanel::_viewport_resized));
 			const Size2i window_size = DisplayServer::get_singleton()->window_get_size();
 			int initial_orientation = DisplayServerEnums::SENSOR_ORIENTATION_LANDSCAPE;
 			if (window_size.y > window_size.x) {
 				initial_orientation = DisplayServerEnums::SENSOR_ORIENTATION_PORTRAIT;
 			}
 			_screen_orientation_changed(initial_orientation);
+		} break;
+		case NOTIFICATION_EXIT_TREE: {
+			get_viewport()->disconnect("size_changed", callable_mp(this, &TouchActionsPanel::_viewport_resized));
 		} break;
 		case NOTIFICATION_VISIBILITY_CHANGED: {
 			set_process_input(is_visible_in_tree());
@@ -112,6 +116,20 @@ void TouchActionsPanel::_screen_orientation_changed(int p_new_orientation) {
 	separator->set_color(portrait_mode ? Color(0, 0, 0, 0) : Color(0.5, 0.5, 0.5));
 	get_parent()->move_child(this, portrait_mode ? 1 : embedded_panel_index);
 	get_parent()->call("set_vertical", portrait_mode);
+}
+
+void TouchActionsPanel::_viewport_resized() {
+	const Size2i window_size = DisplayServer::get_singleton()->window_get_size();
+	if (window_size.x > 0 && window_size.y > 0) {
+		const bool window_is_portrait = window_size.y > window_size.x;
+		if (window_is_portrait != portrait_mode) {
+			int window_orientation = DisplayServerEnums::SENSOR_ORIENTATION_LANDSCAPE;
+			if (window_is_portrait) {
+				window_orientation = DisplayServerEnums::SENSOR_ORIENTATION_PORTRAIT;
+			}
+			_screen_orientation_changed(window_orientation);
+		}
+	}
 }
 
 void TouchActionsPanel::_simulate_editor_shortcut(const String &p_shortcut_name) {

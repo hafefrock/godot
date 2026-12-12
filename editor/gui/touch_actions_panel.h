@@ -91,6 +91,7 @@ private:
 
 	void _hardware_keyboard_connected(bool p_connected);
 	void _screen_orientation_changed(int p_new_orientation);
+	void _viewport_resized();
 
 public:
 	TouchActionsPanel(bool p_floating);

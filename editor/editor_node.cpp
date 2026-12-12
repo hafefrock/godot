@@ -1754,6 +1754,19 @@ void EditorNode::_viewport_resized() {
 	if (w) {
 		was_window_windowed_last = w->get_mode() == Window::MODE_WINDOWED;
 	}
+#ifdef ANDROID_ENABLED
+	const Size2i window_size = DisplayServer::get_singleton()->window_get_size();
+	if (window_size.x > 0 && window_size.y > 0) {
+		const bool window_is_portrait = window_size.y > window_size.x;
+		if (window_is_portrait != portrait_mode) {
+			int window_orientation = DisplayServerEnums::SENSOR_ORIENTATION_LANDSCAPE;
+			if (window_is_portrait) {
+				window_orientation = DisplayServerEnums::SENSOR_ORIENTATION_PORTRAIT;
+			}
+			_screen_orientation_changed(window_orientation);
+		}
+	}
+#endif
 }
 
 void EditorNode::_titlebar_resized() {
