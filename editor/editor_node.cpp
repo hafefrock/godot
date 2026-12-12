@@ -1027,6 +1027,12 @@ void EditorNode::_notification(int p_what) {
 				DisplayServer::get_singleton()->window_set_mode(DisplayServerEnums::WINDOW_MODE_FULLSCREEN);
 			}
 			DisplayServer::get_singleton()->connect("orientation_changed", callable_mp(this, &EditorNode::_screen_orientation_changed));
+			const Size2i window_size = DisplayServer::get_singleton()->window_get_size();
+			int initial_orientation = DisplayServerEnums::SENSOR_ORIENTATION_LANDSCAPE;
+			if (window_size.y > window_size.x) {
+				initial_orientation = DisplayServerEnums::SENSOR_ORIENTATION_PORTRAIT;
+			}
+			_screen_orientation_changed(initial_orientation);
 #endif
 			get_tree()->get_root()->connect("files_dropped", callable_mp(this, &EditorNode::_dropped_files));
 
@@ -8559,6 +8565,9 @@ void EditorNode::_touch_actions_panel_mode_changed() {
 
 void EditorNode::_screen_orientation_changed(int p_new_orientation) {
 	portrait_mode = p_new_orientation == DisplayServerEnums::SENSOR_ORIENTATION_PORTRAIT;
+	if (editor_main_screen) {
+		editor_main_screen->set_tabs_position(portrait_mode ? TabContainer::POSITION_BOTTOM : TabContainer::POSITION_TOP);
+	}
 	vk_spacer->set_custom_minimum_size(Size2()); // Reset size.
 }
 #endif

@@ -1,6 +1,6 @@
 # Roadmap UI Editor Godot untuk Ponsel Android
 
-**Status:** Tahap 0 selesai; spesifikasi Tahap 1 sebagian tersedia. Atas arahan pengguna, prototipe UI mobile mulai dikerjakan tanpa menunggu emulator atau perangkat fisik; validasi perangkat dicatat sebagai tindak lanjut, bukan prasyarat untuk memulai.
+**Status:** Tahap 0 selesai; spesifikasi Tahap 1 sebagian tersedia. Prototipe UI mobile dilanjutkan berdasarkan audit source dan validasi sandbox; pemeriksaan versi aplikasi referensi maupun ketersediaan emulator/perangkat bukan prasyarat.
 
 **Cakupan:** editor Godot Engine pada ponsel Android, dalam portrait dan landscape. Ini roadmap untuk source code engine Godot, bukan proyek game.
 
@@ -24,6 +24,7 @@ Aturan ini berlaku setiap kali pekerjaan roadmap dimulai, dilanjutkan, ditinjau,
 6. Setiap tahap baru selesai setelah semua tugas tahap itu tervalidasi dan perubahan tahap tersebut digabung ke `master`. Jangan mulai tahap berikutnya sebelum merge berhasil. Lanjutkan pada `android-studio` yang sama dan sinkronkan dengan `master`; jangan membuat branch pengganti.
 7. Jika pekerjaan terhalang, gagal diuji, atau hanya sebagian selesai, biarkan `[ ]` tetap kosong dan catat kondisi serta langkah lanjut. Jangan mencentang hanya karena kode sudah ditulis.
 8. Sebelum membuka PR, pastikan roadmap ikut diperbarui. Setiap PR tahap ditujukan dari `android-studio` ke `master` dan dipisahkan sesuai tahap/kelompok perubahan yang dapat ditinjau.
+9. Jangan meminta pengguna memeriksa, memasang, atau melaporkan versi aplikasi referensi maupun menyediakan emulator/perangkat untuk memulai pekerjaan. Referensi aplikasi bersifat konseptual; validasi sandbox harus diteruskan, sementara validasi perangkat hanya dicatat bila memang tersedia.
 
 > **Aturan centang:** `[x]` berarti implementasi yang diminta selesai dan bukti validasinya dicatat. `[ ]` berarti belum selesai, belum tervalidasi, atau terhalang.
 
@@ -81,17 +82,17 @@ Arah gaya awal: workspace gelap, kontras tinggi, satu aksen untuk seleksi/aksi u
 **Tujuan:** menetapkan kondisi awal dan cara mengukur keberhasilan sebelum mengubah UI.
 
 - [ ] Catat commit baseline dan buat rekaman tampilan saat ini untuk Project Manager, editor utama, 2D, 3D, Script, Scene Tree, FileSystem, Inspector, Output/Debugger, Import, Project Settings, FileDialog, Export, serta dialog konfirmasi.
-- [ ] Periksa versi CapCut Android yang tersedia saat desain dimulai; catat versi, tanggal, alur masuk proyek, layar kerja, bar alat kontekstual, orientasi, warna, ikon/label, dan hierarki panel. Ambil screenshot referensi untuk validasi desain; gunakan hanya sebagai pola, bukan aset produk.
+- [x] Tetapkan aplikasi editor mobile (CapCut, After Effects, dan Alight Motion) hanya sebagai referensi pola konseptual; tidak perlu memeriksa instalasi atau versinya.
 - [x] Buat peta adaptasi CapCut → Godot yang menjelaskan apa yang dipinjam sebagai pola, apa yang berbeda karena model kerja engine, dan bagaimana pengguna menemukan panel/aksi Godot.
 - [x] Susun matriks perangkat uji yang mencakup ponsel berlayar sempit dan lebar, portrait dan landscape, beberapa ukuran layar efektif, densitas/skala UI, cutout, navigasi perangkat, dan keyboard virtual.
 - [x] Tentukan versi Android minimum/target yang benar-benar akan didukung berdasarkan konfigurasi build Godot saat pengerjaan dimulai.
-- [ ] Pastikan tersedia paling tidak satu jalur pengujian pada emulator dan satu jalur pengujian pada perangkat fisik; catat model, resolusi, versi OS, skala, dan IME.
+- [ ] Jika emulator atau perangkat tersedia pada tahap validasi, catat model, resolusi, versi OS, skala, dan IME; ketersediaannya bukan syarat untuk memulai atau melanjutkan implementasi.
 - [ ] Tetapkan ukuran layar efektif dan breakpoint adaptif berdasarkan pengukuran UI Godot, bukan menyalin angka mentah dari resolusi piksel perangkat.
 - [x] Buat skenario tugas pengguna yang mewakili membuka proyek, memilih scene, mengedit 2D/3D, mengubah properti, menyunting script, menjalankan proyek, serta mengakses Output dan Debugger.
 - [x] Sepakati kriteria bersama: tidak ada kontrol utama yang hilang, tertutup, atau berada di luar area aman; tidak ada teks/tombol yang tak dapat dijangkau; orientasi dapat diubah; alur utama dapat diselesaikan dengan sentuhan.
 - [ ] Simpan hasil baseline dan keputusan desain agar perubahan setelahnya dapat dibandingkan dengan kondisi awal.
 
-**Gerbang prototipe (direvisi atas arahan pengguna, 13 Desember 2026):** kriteria penerimaan disetujui dan baseline source ditinjau; screenshot dari aplikasi terpasang serta uji perangkat ditunda dan bukan lagi prasyarat untuk memulai layout. Jangan mengklaim layout tervalidasi pada perangkat sebelum bukti tersebut tersedia.
+**Gerbang prototipe (direvisi atas arahan pengguna, 13 Desember 2026):** kriteria penerimaan disetujui dan baseline source ditinjau; screenshot aplikasi terpasang serta uji perangkat bukan prasyarat untuk memulai atau melanjutkan layout. Jangan mengklaim layout tervalidasi pada perangkat tanpa bukti.
 
 ### Hasil awal Tahap 1
 
@@ -168,8 +169,8 @@ Pengguna menyetujui kriteria penerimaan ini pada 13 Desember 2026. Persetujuan t
 #### Validasi lanjutan Tahap 1 (tidak menghalangi prototipe)
 
 - Rekaman layar Godot untuk daftar halaman pada checklist belum diambil dari build yang sesuai dengan baseline source.
-- Versi CapCut yang terpasang belum diketahui. Galeri resmi menyediakan screenshot publik untuk pola UI mobile, tetapi belum ada bukti workspace dari instalasi lokal atau screenshot versi yang terpasang.
-- Jalur emulator dan perangkat fisik, termasuk model, resolusi, OS, skala, mode navigasi, dan IME, belum tersedia di sandbox.
+- Tidak dilakukan pemeriksaan instalasi atau versi CapCut; aplikasi referensi hanya menyumbang pola interaksi umum, bukan spesifikasi UI yang harus direproduksi.
+- Validasi runtime pada emulator/perangkat belum dilakukan; hal ini tidak menghalangi perubahan source dan pemeriksaan yang tersedia di sandbox.
 - Breakpoint final tetap perlu disempurnakan dari area konten dan ukuran komponen Godot; prototipe awal boleh memakai perilaku adaptif berbasis ukuran jendela tanpa menyatakan breakpoint final.
 - Persetujuan kriteria penerimaan sudah diberikan; validasi hasil implementasinya tetap menunggu pekerjaan dan pengujian selanjutnya.
 
@@ -180,7 +181,7 @@ Pengguna menyetujui kriteria penerimaan ini pada 13 Desember 2026. Persetujuan t
 - [ ] Petakan semua permintaan orientasi dan pembatas rotasi pada aplikasi editor Android, termasuk pengecualian seperti native XR dan Distraction Free Mode.
 - [ ] Rancang kebijakan orientasi untuk ponsel, tablet, dan perangkat besar; untuk ponsel, rotasi portrait/landscape harus dapat digunakan sesuai pilihan pengguna.
 - [ ] Ubah alur startup dan penguncian orientasi agar tidak memaksa landscape pada ponsel biasa.
-- [ ] Audit semua callback orientasi agar perubahan ukuran memperbarui layout, panel, popup, spacer keyboard, dan kontrol overlay tanpa kehilangan state proyek.
+- [ ] Audit semua callback orientasi agar perubahan ukuran memperbarui layout, panel, popup, spacer keyboard, dan kontrol overlay tanpa kehilangan state proyek. (Prototipe penempatan tab workspace awal sudah dibuat; perlu validasi lanjutan.)
 - [ ] Tentukan mekanisme breakpoint menggunakan ukuran area konten setelah memperhitungkan inset perangkat, bukan hanya kelas `isLargeScreen` atau orientasi.
 - [ ] Tambahkan pengujian untuk rotasi saat proyek terbuka, saat popup tampil, saat panel terbuka, dan saat keyboard muncul.
 - [ ] Pastikan alur desktop, tablet, native XR, dan orientasi yang memang dikecualikan tetap berjalan sesuai tujuan awal.
@@ -325,10 +326,11 @@ Tambahkan satu baris untuk setiap tugas yang selesai atau terhalang. Jangan menc
 | 2026-12-13 | Tahap 0 — arah visual CapCut-inspired | Panduan mobile dan catatan perubahan UI CapCut ditinjau; roadmap diperbarui tanpa perubahan source code | Selesai |
 | 2026-12-13 | Tahap 0 — integrasi roadmap dan validasi | [PR #3](https://github.com/hafefrock/godot/pull/3); commit `ec6440e`; merge `3d8f01f`; codespell dan git diff --check pada working copy lulus; static checks, Android Editor, template arm32/arm64 lulus | Selesai; Android Editor lulus setelah rerun usai kegagalan resolusi plugin Gradle pada percobaan pertama |
 | 2026-12-13 | Tahap 0 — pembaruan status merge | [PR #4](https://github.com/hafefrock/godot/pull/4); merge commit `50f5b2f` | Selesai |
-| 2026-12-13 | Tahap 1 — baseline source dan spesifikasi awal | Commit `457084c`; konfigurasi Android Editor dibandingkan dengan baseline; listing Google Play Indonesia dan panduan CapCut resmi diperiksa; peta adaptasi, matriks rencana, serta skenario ditambahkan; `git diff --check` lulus; source code tidak berubah | Sebagian selesai; tangkapan layar, akses emulator/perangkat fisik, dan breakpoint masih tertunda; kriteria disetujui kemudian pada 13 Desember 2026 |
-| 2026-12-13 | Tahap 1 — referensi publik CapCut | [Commit `a9a27b4`](https://github.com/hafefrock/godot/commit/a9a27b4); galeri Google Play 13 screenshot diperiksa; screenshot mobile 1–8 dibedakan dari promosi desktop/web 9–13; referensi 1, 4, 5, 7, dan 8 ditautkan; `git diff --check` lulus; source UI tidak berubah | Selesai untuk referensi publik; versi CapCut terpasang, baseline visual Godot, dan uji perangkat masih tertunda |
-| 2026-12-13 | Tahap 1 — persetujuan kriteria dan audit statis orientasi | Pengguna menyetujui kriteria penerimaan; audit `BaseGodotEditor.kt` dan Android manifest pada `c91f6703c1`; temuan beserta batas validitas dicatat di bagian audit statis; `git diff --check` lulus setelah pembaruan roadmap | Kriteria disetujui; screenshot baseline, jalur emulator/perangkat fisik, dan pengukuran breakpoint aktual masih tertunda |
+| 2026-12-13 | Tahap 1 — baseline source dan spesifikasi awal | Commit `457084c`; konfigurasi Android Editor dibandingkan dengan baseline; listing Google Play Indonesia dan panduan CapCut resmi diperiksa; peta adaptasi, matriks rencana, serta skenario ditambahkan; `git diff --check` lulus; source code tidak berubah | Sebagian selesai; tangkapan layar dan breakpoint masih tertunda; validasi perangkat bukan prasyarat; kriteria disetujui kemudian pada 13 Desember 2026 |
+| 2026-12-13 | Tahap 1 — referensi publik CapCut | [Commit `a9a27b4`](https://github.com/hafefrock/godot/commit/a9a27b4); galeri Google Play 13 screenshot diperiksa; screenshot mobile 1–8 dibedakan dari promosi desktop/web 9–13; referensi 1, 4, 5, 7, dan 8 ditautkan; `git diff --check` lulus; source UI tidak berubah | Selesai untuk referensi konseptual; pemeriksaan versi terpasang tidak diperlukan; validasi perangkat belum dilakukan dan bukan prasyarat |
+| 2026-12-13 | Tahap 1 — persetujuan kriteria dan audit statis orientasi | Pengguna menyetujui kriteria penerimaan; audit `BaseGodotEditor.kt` dan Android manifest pada `c91f6703c1`; temuan beserta batas validitas dicatat di bagian audit statis; `git diff --check` lulus setelah pembaruan roadmap | Kriteria disetujui; screenshot baseline dan pengukuran breakpoint aktual masih tertunda; akses emulator/perangkat bukan syarat melanjutkan implementasi |
 | 2026-12-13 | Perubahan prioritas — mulai prototipe UI mobile tanpa menunggu perangkat | Arahan pengguna: fokus pada tampilan editor ponsel; CapCut, After Effects, dan Alight Motion hanya referensi; startup editor Android tidak lagi mengunci ponsel ke landscape, dan keluar dari Distraction Free Mode kembali mengikuti pilihan orientasi Android; pemeriksaan statis memastikan landscape lock tidak ada, callback orientasi tetap dipanggil, dan manifest mengizinkan orientasi pengguna | `git diff --check` dan pemeriksaan statis lulus; Gradle berhenti saat konfigurasi karena executable `scons` tidak ditemukan; validasi orientasi runtime belum dijalankan |
+| 2026-12-13 | Tahap 2/3 — posisi tab workspace mengikuti orientasi | `editor/editor_node.cpp`: orientasi awal ditentukan dari dimensi window saat masuk tree; tab workspace diatur ke bawah pada portrait dan ke atas pada landscape; callback rotasi berikutnya tetap memakai sensor orientation; `git diff --check` lulus dan API diverifikasi terhadap source | Validasi statis sandbox lulus; build C++ tidak dapat dijalankan karena `scons` tidak tersedia dan `clang-format` juga tidak terpasang; validasi runtime belum dilakukan |
 
 ## Temuan audit yang menjadi alasan urutan kerja
 
