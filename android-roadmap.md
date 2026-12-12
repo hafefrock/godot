@@ -59,7 +59,7 @@ Arah gaya awal: workspace gelap, kontras tinggi, satu aksen untuk seleksi/aksi u
 |---|---|---|
 | 0 | Roadmap, aturan branch, dan aturan kemajuan | Roadmap dan aturan branch digabung ke `master` melalui PR #3 |
 | 1 | Baseline, perangkat uji, dan spesifikasi penerimaan | Spesifikasi dan kriteria diterima; baseline visual/perangkat ditunda dan tidak menghalangi prototipe atas arahan pengguna |
-| 2 | Orientasi dan fondasi tata letak adaptif | Sedang dikerjakan; startup orientation, tab workspace, dan inisialisasi Touch Actions Panel ditangani; validasi build/runtime belum dilakukan |
+| 2 | Orientasi dan fondasi tata letak adaptif | Sedang dikerjakan; kebijakan orientasi Android dipetakan; tab workspace, Touch Actions Panel, dan resize dinamis ditangani secara statis; validasi build/runtime belum dilakukan |
 | 3 | Shell editor, dock, dan navigasi panel | Belum mulai |
 | 4 | Viewport 2D/3D dan toolbar | Belum mulai |
 | 5 | Script editor dan keyboard | Belum mulai |
@@ -166,6 +166,14 @@ Pengguna menyetujui kriteria penerimaan ini pada 13 Desember 2026. Persetujuan t
 - Perubahan prototipe menghapus permintaan landscape saat startup dan, saat keluar dari Distraction Free Mode, mengembalikan `SCREEN_ORIENTATION_USER` agar Android mengikuti preferensi orientasi pengguna ([kebijakan orientasi saat ini](platform/android/java/editor/src/main/java/org/godotengine/editor/BaseGodotEditor.kt#L337-L347)). Callback `orientationChanged()` tetap mengatur visibilitas RunBar dan minimap saat portrait. Perubahan belum diuji pada runtime Android; upaya `./gradlew --no-daemon :editor:compileDebugKotlin` berhenti saat konfigurasi karena executable `scons` tidak tersedia. Ini belum membuktikan area aman, layout akhir, ataupun pemulihan state saat rotasi.
 - Temuan ukuran jendela tetap berguna untuk desain adaptif; breakpoint final masih harus disempurnakan melalui pengukuran UI dan area konten, namun bukan penghalang bagi prototipe awal.
 
+#### Kebijakan orientasi Android
+
+- Activity `GodotEditor` pada manifest memakai `screenOrientation="user"` dan menangani perubahan `orientation`, `screenSize`, serta `smallestScreenSize`. Kebijakan editor non-XR adalah mengikuti pilihan orientasi pengguna serta mendukung portrait dan landscape; startup tidak meminta landscape khusus untuk ponsel.
+- `BaseGodotEditor.setRequestedOrientation()` mengabaikan permintaan programatik saat `isLargeScreen`, Project Manager aktif, atau `changingOrientationAllowed` bernilai false. `isLargeScreen` saat ini dihitung dari **maximum window metrics** dengan ambang 840 dp; ini hanya gate permintaan orientasi yang sudah ada, bukan breakpoint UI atau ukuran area konten yang telah disetujui.
+- Distraction Free Mode pada layar non-besar sementara mengizinkan orientasi `SENSOR`, lalu mengembalikan `USER` saat mode dimatikan. Project Manager tetap mengikuti batasan kelas Activity yang sama.
+- Activity runtime game `GodotGame0/1` menggunakan `userLandscape`; `.GodotXRGame` dan `.GodotSpatialContainerGame0/1` dideklarasikan landscape dan non-resizable. `GodotXRGame` juga mengabaikan permintaan orientasi runtime. Aturan tersebut berlaku pada Activity menjalankan game/XR, bukan lock UI Activity `GodotEditor`, dan tidak diubah oleh pekerjaan ini.
+- Pemetaan ini didasarkan pada pencarian statis `screenOrientation`, `SCREEN_ORIENTATION_*`, `requestedOrientation`, `overrideOrientationRequest()`, serta pembacaan manifest dan kelas Activity Android Editor. Tidak ada build/runtime Android yang diklaim.
+
 #### Validasi lanjutan Tahap 1 (tidak menghalangi prototipe)
 
 - Rekaman layar Godot untuk daftar halaman pada checklist belum diambil dari build yang sesuai dengan baseline source.
@@ -178,8 +186,8 @@ Pengguna menyetujui kriteria penerimaan ini pada 13 Desember 2026. Persetujuan t
 
 **Tujuan:** membuat kedua orientasi dapat dipakai dan menyediakan fondasi untuk UI yang menyesuaikan lebar/tinggi efektif.
 
-- [ ] Petakan semua permintaan orientasi dan pembatas rotasi pada aplikasi editor Android, termasuk pengecualian seperti native XR dan Distraction Free Mode.
-- [ ] Rancang kebijakan orientasi untuk ponsel, tablet, dan perangkat besar; untuk ponsel, rotasi portrait/landscape harus dapat digunakan sesuai pilihan pengguna.
+- [x] Petakan semua permintaan orientasi dan pembatas rotasi pada aplikasi editor Android, termasuk pengecualian seperti native XR dan Distraction Free Mode. Peta statis ada pada bagian “Kebijakan orientasi Android” di bawah; ini tidak menyatakan runtime tervalidasi.
+- [x] Tetapkan kebijakan: GodotEditor non-XR mengikuti orientasi pengguna pada ponsel/tablet dan mendukung portrait/landscape; layout menyesuaikan ukuran window, bukan memaksa landscape pada ponsel. Activity menjalankan game/XR tetap mengikuti aturan orientasi game masing-masing.
 - [x] Ubah alur startup agar tidak memaksa landscape pada ponsel biasa. Perubahan dan pemeriksaan statis tercatat pada commit `98f7cc1`; build/runtime Android belum diuji.
 - [x] Atur tab workspace utama ke bawah saat portrait dan pulihkan ke atas saat landscape; inisialisasi orientasi dibaca dari ukuran window. Validasi statis sandbox dan `git diff --check` lulus pada commit `a9ae2af`; build/runtime Android belum diuji.
 - [x] Inisialisasi Touch Actions Panel dari ukuran window saat masuk tree, bukan hanya menunggu event rotasi; pemeriksaan statis dan `git diff --check` lulus pada commit `a7c47f2`.
@@ -335,6 +343,7 @@ Tambahkan satu baris untuk setiap tugas yang selesai atau terhalang. Jangan menc
 | 2026-12-13 | Tahap 2/3 — posisi tab workspace mengikuti orientasi | `editor/editor_node.cpp`: orientasi awal ditentukan dari dimensi window saat masuk tree; tab workspace diatur ke bawah pada portrait dan ke atas pada landscape; callback rotasi berikutnya tetap memakai sensor orientation; `git diff --check` lulus dan API diverifikasi terhadap source | Validasi statis sandbox lulus; build C++ tidak dapat dijalankan karena `scons` tidak tersedia dan `clang-format` juga tidak terpasang; validasi runtime belum dilakukan |
 | 2026-12-13 | Tahap 2 — inisialisasi Touch Actions Panel | Commit `a7c47f2`; handler `orientation_changed` kini juga dijalankan saat panel masuk tree berdasarkan dimensi window, mengatur orientasi awal tanpa menunggu rotasi; `git diff --check` lulus | Validasi source statis lulus; build/runtime Android belum diuji karena `scons` tidak tersedia; audit callback orientasi yang lain masih berlangsung |
 | 2026-12-13 | Tahap 2 — audit statis callback orientasi dan resize | Ditelusuri `BaseGodotEditor.kt`, JNI `EditorUtils.orientationChanged`, `EditorNode`, serta `TouchActionsPanel`: request orientasi Android dipagari oleh `overrideOrientationRequest()` dengan pengecualian sementara Distraction Free Mode; konfigurasi Android meneruskan perubahan sensor ke JNI pada layar kecil; tab utama, RunBar/minimap, Touch Actions Panel, dan keyboard spacer memiliki jalur callback masing-masing | Audit statis sebagian selesai. Sebelum perubahan resize dinamis di bawah, `_viewport_resized()` hanya mencatat mode window; popup/dock dan pemulihan state juga belum terbukti. Tugas 2.2, 2.6–2.9 tetap terbuka; tidak ada build/runtime Android atau tes desktop/tablet yang dapat diklaim |
+| 2026-12-13 | Tahap 2 — peta dan kebijakan orientasi | Pencarian statis `screenOrientation`, `SCREEN_ORIENTATION_*`, `requestedOrientation`, dan `overrideOrientationRequest()`; pembacaan manifest, `BaseGodotEditor.kt`, serta `GodotXRGame.kt`; rincian kebijakan non-XR dan pengecualian game/XR dicatat pada bagian “Kebijakan orientasi Android” | Tugas 2.1–2.2 selesai sebagai audit source. Ambang 840 dp tidak dijadikan breakpoint layout. Runtime Android, resize, dan regresi perangkat tetap belum diuji |
 | 2026-12-13 | Tahap 2 — terapkan layout saat ukuran viewport berubah | `editor/editor_node.cpp` dan `editor/gui/touch_actions_panel.cpp/.h`: hubungkan `Viewport.size_changed`, baca ukuran window dan terapkan ulang layout portrait/landscape hanya bila rasio berubah; lepas koneksi panel pada `NOTIFICATION_EXIT_TREE`. `git diff --check` lulus; kecocokan pola koneksi diverifikasi terhadap callback resize EditorNode yang sudah ada | Implementasi selesai, tetapi pemeriksaan compile/runtime belum dapat dijalankan karena `scons` dan `clang-format` tidak tersedia. Tugas audit callback dan uji rotasi/resize tetap `[ ]`; popup, dock, inset, keyboard, serta perubahan layar tanpa perbedaan rasio masih perlu audit/validasi |
 
 ## Temuan audit yang menjadi alasan urutan kerja
