@@ -16,7 +16,7 @@ Tujuan akhirnya adalah membuat alur editor dapat digunakan pada layar ponsel tan
 
 Aturan ini berlaku setiap kali pekerjaan roadmap dimulai, dilanjutkan, ditinjau, atau diserahkan.
 
-1. **Baca seluruh file `android-roadmap.md` sebelum setiap tugas dan sebelum mengubah source code.** Setelah itu baca lagi fase, tugas, batas cakupan, dan kriteria selesai yang sedang dikerjakan.
+1. **Baca seluruh file `android-roadmap.md` sebelum setiap tugas dan sebelum mengubah source code.** Setelah itu baca lagi tahap, tugas, batas cakupan, dan kriteria selesai yang sedang dikerjakan.
 2. Periksa status Git, branch aktif, commit, aturan kontribusi Godot, dan perubahan terbaru pada file yang akan disentuh. Jangan menganggap source masih sama dengan baseline audit.
 3. Kerjakan semua perubahan hanya di branch `android-studio`. **Dilarang membuat branch kerja lain.** `master` hanya menjadi target integrasi, bukan branch untuk mengerjakan fitur.
 4. Kerjakan hanya tugas yang disetujui dan belum dicentang. Batasi tiap perubahan pada satu masalah UI yang dapat ditinjau secara terpisah.
@@ -42,7 +42,7 @@ Aturan ini berlaku setiap kali pekerjaan roadmap dimulai, dilanjutkan, ditinjau,
 
 Gunakan CapCut sebagai inspirasi untuk hierarki dan alur editor mobile, bukan sebagai template yang disalin. Panduan resmi CapCut untuk mobile menjelaskan alur proyek baru, memilih klip, membuka opsi edit dari timeline, lalu mengekspor dari tombol di bagian atas [panduan editor mobile CapCut](https://www.capcut.com/resource/capcut-tutorial-for-beginners). Prinsip yang relevan untuk Godot adalah area kerja utama yang jelas, kontrol kontekstual berdasarkan seleksi, dan aksi utama yang mudah ditemukan.
 
-Hipotesis gaya visual untuk prototipe awal: workspace abu-abu gelap, teks dan ikon berkontras tinggi, satu warna aksen untuk seleksi/aksi utama, tombol alat ringkas dengan label pendek, serta batas panel yang halus. Ini arahan awal untuk diuji terhadap versi CapCut Android yang benar-benar diamati dan tema Godot; warna serta ukuran belum dikunci.
+Arah gaya visual awal: workspace abu-abu gelap, teks dan ikon berkontras tinggi, satu warna aksen untuk seleksi/aksi utama, tombol alat ringkas dengan label pendek, serta batas panel yang halus. Ini arahan awal untuk diuji terhadap versi CapCut Android yang benar-benar diamati dan tema Godot; warna serta ukuran belum dikunci.
 
 - Tampilkan viewport atau editor dokumen sebagai fokus utama; jangan biarkan dock desktop permanen mengambil sebagian besar layar ponsel.
 - Gunakan bar atas ringkas untuk konteks proyek dan aksi global. Gunakan bar alat bawah yang berubah sesuai editor atau objek yang dipilih.
@@ -56,7 +56,7 @@ Hipotesis gaya visual untuk prototipe awal: workspace abu-abu gelap, teks dan ik
 
 | Tahap | Fokus | Status |
 |---|---|---|
-| 0 | Roadmap, aturan branch, dan aturan progres | Dokumen selesai; merge ke `master` pending |
+| 0 | Roadmap, aturan branch, dan aturan kemajuan | Dokumen selesai; merge ke `master` pending |
 | 1 | Baseline, perangkat uji, dan spesifikasi penerimaan | Belum mulai |
 | 2 | Orientasi dan fondasi tata letak adaptif | Belum mulai |
 | 3 | Shell editor, dock, dan navigasi panel | Belum mulai |
@@ -68,11 +68,11 @@ Hipotesis gaya visual untuk prototipe awal: workspace abu-abu gelap, teks dan ik
 | 9 | Otomasi, regresi, dan validasi perangkat | Belum mulai |
 | 10 | Dokumentasi, review, dan rilis bertahap | Belum mulai |
 
-## Tahap 0 — Roadmap dan aturan progres
+## Tahap 0 — Roadmap dan aturan kemajuan
 
 - [x] Membuat roadmap awal dari temuan audit source dan menetapkan aturan membaca serta memperbarui checklist.
 - [x] Menambahkan arah visual CapCut-inspired dengan batas adaptasi khusus untuk alur Godot; ini perubahan rencana saja, bukan implementasi UI.
-- [x] Membuat branch kerja lokal tunggal `android-studio`; target merge repository adalah `master`.
+- [x] Membuat satu branch kerja `android-studio`; target merge repository adalah `master`.
 
 **Gerbang selesai:** roadmap dan aturan branch digabung ke `master`. Centang checklist tahap ini tidak berarti implementasi UI telah dimulai atau selesai.
 
@@ -83,7 +83,7 @@ Hipotesis gaya visual untuk prototipe awal: workspace abu-abu gelap, teks dan ik
 - [ ] Catat commit baseline dan buat rekaman tampilan saat ini untuk Project Manager, editor utama, 2D, 3D, Script, Scene Tree, FileSystem, Inspector, Output/Debugger, Import, Project Settings, FileDialog, Export, serta dialog konfirmasi.
 - [ ] Periksa versi CapCut Android yang tersedia saat desain dimulai; catat versi, tanggal, alur masuk proyek, layar kerja, bar alat kontekstual, orientasi, warna, ikon/label, dan hierarki panel. Ambil screenshot referensi untuk validasi desain; gunakan hanya sebagai pola, bukan aset produk.
 - [ ] Buat peta adaptasi CapCut → Godot yang menjelaskan apa yang dipinjam sebagai pola, apa yang berbeda karena model kerja engine, dan bagaimana pengguna menemukan panel/aksi Godot.
-- [ ] Susun matriks perangkat uji yang mencakup ponsel berlayar sempit dan lebar, portrait dan landscape, beberapa ukuran layar efektif, densitas/skala UI, cutout, navigasi sistem, dan keyboard virtual.
+- [ ] Susun matriks perangkat uji yang mencakup ponsel berlayar sempit dan lebar, portrait dan landscape, beberapa ukuran layar efektif, densitas/skala UI, cutout, navigasi perangkat, dan keyboard virtual.
 - [ ] Tentukan versi Android minimum/target yang benar-benar akan didukung berdasarkan konfigurasi build Godot saat pengerjaan dimulai.
 - [ ] Pastikan tersedia paling tidak satu jalur pengujian pada emulator dan satu jalur pengujian pada perangkat fisik; catat model, resolusi, versi OS, skala, dan IME.
 - [ ] Tetapkan ukuran layar efektif dan breakpoint adaptif berdasarkan pengukuran UI Godot, bukan menyalin angka mentah dari resolusi piksel perangkat.
@@ -98,10 +98,10 @@ Hipotesis gaya visual untuk prototipe awal: workspace abu-abu gelap, teks dan ik
 **Tujuan:** membuat kedua orientasi dapat dipakai dan menyediakan fondasi untuk UI yang menyesuaikan lebar/tinggi efektif.
 
 - [ ] Petakan semua permintaan orientasi dan pembatas rotasi pada aplikasi editor Android, termasuk pengecualian seperti native XR dan Distraction Free Mode.
-- [ ] Rancang kebijakan orientasi untuk ponsel, tablet, dan perangkat besar; untuk ponsel, rotasi portrait/landscape harus dapat digunakan sesuai pilihan sistem/pengguna.
+- [ ] Rancang kebijakan orientasi untuk ponsel, tablet, dan perangkat besar; untuk ponsel, rotasi portrait/landscape harus dapat digunakan sesuai pilihan pengguna.
 - [ ] Ubah alur startup dan penguncian orientasi agar tidak memaksa landscape pada ponsel biasa.
 - [ ] Audit semua callback orientasi agar perubahan ukuran memperbarui layout, panel, popup, spacer keyboard, dan kontrol overlay tanpa kehilangan state proyek.
-- [ ] Tentukan mekanisme breakpoint menggunakan ukuran area konten setelah inset sistem, bukan hanya kelas `isLargeScreen` atau orientasi.
+- [ ] Tentukan mekanisme breakpoint menggunakan ukuran area konten setelah memperhitungkan inset perangkat, bukan hanya kelas `isLargeScreen` atau orientasi.
 - [ ] Tambahkan pengujian untuk rotasi saat proyek terbuka, saat popup tampil, saat panel terbuka, dan saat keyboard muncul.
 - [ ] Pastikan alur desktop, tablet, native XR, dan orientasi yang memang dikecualikan tetap berjalan sesuai tujuan awal.
 
@@ -111,8 +111,8 @@ Hipotesis gaya visual untuk prototipe awal: workspace abu-abu gelap, teks dan ik
 
 **Tujuan:** menjaga viewport utama tetap luas dan membuat panel editor mudah ditemukan di layar ponsel.
 
-- [ ] Petakan struktur split dock utama, dock samping, bottom panel, tab, dan minimum size yang memengaruhi area tengah.
-- [ ] Rancang layout portrait dengan viewport sebagai area utama serta panel samping/bawah yang dapat dibuka sebagai panel overlay, drawer, atau sheet setelah prototipe diuji.
+- [ ] Petakan struktur split dock utama, dock di sisi editor, bottom panel, tab, dan minimum size yang memengaruhi area tengah.
+- [ ] Rancang layout portrait dengan viewport sebagai area utama serta panel di sisi atau bawah yang dapat dibuka sebagai panel overlay, drawer, atau sheet setelah prototipe diuji.
 - [ ] Rancang layout landscape yang mempertahankan akses panel dengan pemanfaatan ruang horizontal, tanpa mengasumsikan semua ponsel memiliki tinggi besar.
 - [ ] Buat prototipe shell yang terinspirasi editor mobile: bar atas ringkas, viewport utama, navigasi alat/panel bawah, dan panel kontekstual yang muncul sesuai seleksi.
 - [ ] Uji apakah panel sekunder lebih mudah ditemukan sebagai bottom sheet, drawer, atau tab; pilih berdasarkan skenario pengguna dan uji pada portrait serta landscape.
@@ -129,14 +129,14 @@ Hipotesis gaya visual untuk prototipe awal: workspace abu-abu gelap, teks dan ik
 **Tujuan:** membuat alat viewport dapat ditemukan dan dipakai dengan jari tanpa menutupi kanvas.
 
 - [ ] Inventarisasi toolbar, menu konteks, overlay navigasi, kontrol zoom, pilihan tool, grid, gizmo, dan status viewport 2D/3D.
-- [ ] Tentukan perilaku toolbar pada ruang sempit: wrapping, overflow menu, grup yang dapat digeser, atau kontrol kontekstual; pilih setelah prototipe diuji.
+- [ ] Tentukan perilaku toolbar pada ruang sempit: wrapping, overflow menu, kelompok kontrol yang dapat digeser, atau kontrol kontekstual; pilih setelah prototipe diuji.
 - [ ] Rancang bar alat bawah yang kontekstual untuk 2D/3D: alat umum tampil jelas, sedangkan opsi lanjutan mengikuti tool/objek terpilih.
 - [ ] Pastikan kontrol global seperti kembali, simpan, undo/redo, dan jalankan proyek tetap berada pada lokasi yang konsisten atau menu yang mudah ditemukan.
 - [ ] Pastikan RunBar dan fungsi menjalankan/menghentikan proyek dapat diakses pada portrait melalui posisi atau menu yang jelas.
 - [ ] Pastikan minimap kode dan indikator viewport memiliki aturan visibilitas yang tidak menghilangkan fungsi penting di portrait.
 - [ ] Uji pan, pinch zoom, pemilihan objek, drag, rotate, scale, multi-select, dan undo/redo pada viewport 2D menggunakan satu dan beberapa jari.
-- [ ] Rancang dan uji navigasi viewport 3D berbasis sentuh, termasuk orbit, pan, zoom, fokus objek, serta kontrol alternatif untuk fungsi yang tidak cocok dengan gesture standar.
-- [ ] Pastikan gesture viewport tidak mengambil alih scroll panel, perpindahan tab, atau interaksi sistem.
+- [ ] Rancang dan uji navigasi viewport 3D berbasis sentuh, termasuk orbit, pan, zoom, fokus objek, serta kontrol alternatif untuk fungsi yang tidak cocok dengan gesture umum.
+- [ ] Pastikan gesture viewport tidak mengambil alih scroll panel, perpindahan tab, atau interaksi Android.
 - [ ] Validasi toolbar 2D/3D pada portrait sempit, landscape pendek, serta layar besar; periksa clipping, ikon, label, dan target sentuh.
 
 **Gerbang selesai:** operasi utama 2D/3D dapat dilakukan pada dua orientasi, kontrol penting dapat ditemukan, dan overlay tidak menutupi area kerja secara tak terkendali.
@@ -200,7 +200,7 @@ Hipotesis gaya visual untuk prototipe awal: workspace abu-abu gelap, teks dan ik
 - [ ] Uji IME dengan beberapa tinggi keyboard dan mode resize/pan yang didukung, termasuk saat popup atau panel terbuka.
 - [ ] Uji aplikasi dijeda/dilanjutkan, layar terkunci, rotasi ketika kembali dari background, dan pemulihan state editor.
 - [ ] Uji ponsel lipat atau perubahan ukuran dinamis bila perangkat uji tersedia; pastikan breakpoint dan panel menyesuaikan ruang baru.
-- [ ] Uji beberapa skala UI dan ukuran teks sistem; tidak ada kontrol utama yang bergantung pada DPI atau resolusi piksel tertentu.
+- [ ] Uji beberapa skala UI dan ukuran teks Android; tidak ada kontrol utama yang bergantung pada DPI atau resolusi piksel tertentu.
 - [ ] Pastikan status orientasi, safe area, dan ukuran jendela dibaca ulang setelah konfigurasi Android berubah.
 
 **Gerbang selesai:** kontrol tetap terlihat dan interaktif pada konfigurasi system bars, cutout, IME, rotasi, dan lifecycle yang masuk dalam matriks uji.
@@ -227,7 +227,7 @@ Hipotesis gaya visual untuk prototipe awal: workspace abu-abu gelap, teks dan ik
 - [ ] Dokumentasikan cara kerja layout adaptif, breakpoint, kontrol sentuh, dan pengaturan yang terlihat oleh pengguna.
 - [ ] Perbarui dokumentasi/editor setting bila ada perubahan nama, default, atau perilaku yang memengaruhi pengguna.
 - [ ] Pecah perubahan menjadi PR yang fokus; sertakan tujuan, bukti sebelum/sesudah, daftar perangkat uji, hasil tes, dan dampak desktop.
-- [ ] Minta review desain/arsitektur dari kontributor Godot sebelum memperluas perubahan lintas modul UI bersama.
+- [ ] Minta review desain/arsitektur dari kontributor Godot sebelum memperluas perubahan lintas komponen UI bersama.
 - [ ] Tangani review, perbaiki tes, dan sinkronkan checklist roadmap sesudah setiap tugas selesai.
 - [ ] Pastikan adaptasi CapCut berfokus pada pola interaksi mobile dan tidak menyalin tampilan, merek, ikon, atau aset milik CapCut.
 - [ ] Uji build kandidat pada pengguna/perangkat terbatas bila alur proyek memungkinkan; kumpulkan masalah UI sebelum menyatakan selesai.
@@ -235,18 +235,18 @@ Hipotesis gaya visual untuk prototipe awal: workspace abu-abu gelap, teks dan ik
 
 **Gerbang selesai:** perubahan yang disetujui terintegrasi, dokumentasi dan tes ikut tersedia, serta checklist mencerminkan status sebenarnya.
 
-## Catatan progres pengerjaan
+## Catatan kemajuan pengerjaan
 
 Tambahkan satu baris untuk setiap tugas yang selesai atau terhalang. Jangan mencatat kata sandi, token, atau data privat di file ini.
 
 | Tanggal | Tahap/tugas | Bukti PR/commit dan tes | Status atau hambatan |
 |---|---|---|---|
-| 2026-12-13 | Tahap 0 — roadmap awal dan aturan progres | Dokumen ini dibuat; implementasi belum dimulai | Selesai |
+| 2026-12-13 | Tahap 0 — roadmap awal dan aturan kemajuan | Dokumen ini dibuat; implementasi belum dimulai | Selesai |
 | 2026-12-13 | Tahap 0 — arah visual CapCut-inspired | Panduan mobile dan catatan perubahan UI CapCut ditinjau; roadmap diperbarui tanpa perubahan source code | Selesai |
-| 2026-12-13 | Tahap 0 — branch kerja dan aturan merge | Branch lokal `android-studio` dibuat; target remote default `master` | Menunggu sinkronisasi/push dan merge tahap 0 |
+| 2026-12-13 | Tahap 0 — branch kerja dan aturan merge | Branch `android-studio`; target remote `master`; [PR #3](https://github.com/hafefrock/godot/pull/3) | CI awal memicu koreksi otomatis codespell pada istilah Indonesia; redaksi diperbaiki, menunggu CI ulang |
 
 ## Temuan audit yang menjadi alasan urutan kerja
 
-Audit source pada baseline di atas menemukan bahwa editor meminta landscape pada ponsel yang diklasifikasikan sebagai layar kecil dan memblokir perubahan orientasi normal. Audit juga menemukan minimum lebar dock samping, dialog konfirmasi yang memiliki lebar minimum, struktur FileDialog berdampingan, risiko posisi Touch Actions Panel setelah rotasi, serta perilaku pan dua jari viewport 3D yang bukan jalur pan umum.
+Audit source pada baseline di atas menemukan bahwa editor meminta landscape pada ponsel yang diklasifikasikan sebagai layar kecil dan memblokir perubahan orientasi normal. Audit juga menemukan lebar minimum dock di sisi editor, dialog konfirmasi yang memiliki lebar minimum, struktur FileDialog berdampingan, risiko posisi Touch Actions Panel setelah rotasi, serta perilaku pan dua jari viewport 3D yang bukan jalur pan umum.
 
 Source Godot sudah menyediakan beberapa fondasi yang dapat dipakai: toolbar 2D/3D yang dapat membungkus, kontrol navigasi sentuh viewport 3D, pilihan pengaturan skala, safe-area/keyboard Android, serta touchscreen optimization pada splitter. Roadmap memprioritaskan pengujian perangkat sebelum menganggap fondasi tersebut cukup untuk UX ponsel.
