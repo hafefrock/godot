@@ -46,9 +46,12 @@ void TouchActionsPanel::_notification(int p_what) {
 			DisplayServer::get_singleton()->set_hardware_keyboard_connection_change_callback(callable_mp(this, &TouchActionsPanel::_hardware_keyboard_connected));
 			_hardware_keyboard_connected(DisplayServer::get_singleton()->has_hardware_keyboard());
 			DisplayServer::get_singleton()->connect("orientation_changed", callable_mp(this, &TouchActionsPanel::_screen_orientation_changed));
-			if (!is_floating && !portrait_mode) {
-				get_parent()->move_child(this, embedded_panel_index);
+			const Size2i window_size = DisplayServer::get_singleton()->window_get_size();
+			int initial_orientation = DisplayServerEnums::SENSOR_ORIENTATION_LANDSCAPE;
+			if (window_size.y > window_size.x) {
+				initial_orientation = DisplayServerEnums::SENSOR_ORIENTATION_PORTRAIT;
 			}
+			_screen_orientation_changed(initial_orientation);
 		} break;
 		case NOTIFICATION_VISIBILITY_CHANGED: {
 			set_process_input(is_visible_in_tree());
