@@ -1,6 +1,6 @@
 # Roadmap UI Editor Godot untuk Ponsel Android
 
-**Status:** Tahap 0 selesai; Tahap 1 sedang dikerjakan. Implementasi UI belum dimulai.
+**Status:** Tahap 0 selesai; spesifikasi Tahap 1 sebagian tersedia. Atas arahan pengguna, prototipe UI mobile mulai dikerjakan tanpa menunggu emulator atau perangkat fisik; validasi perangkat dicatat sebagai tindak lanjut, bukan prasyarat untuk memulai.
 
 **Cakupan:** editor Godot Engine pada ponsel Android, dalam portrait dan landscape. Ini roadmap untuk source code engine Godot, bukan proyek game.
 
@@ -38,11 +38,11 @@ Aturan ini berlaku setiap kali pekerjaan roadmap dimulai, dilanjutkan, ditinjau,
 - Gunakan kontrol khusus sentuh jika meningkatkan kemudahan tanpa merusak mouse, stylus, keyboard eksternal, atau aksesibilitas.
 - Semua keputusan desain yang mengubah kebiasaan editor harus ditinjau terhadap pola UI Godot dan kebutuhan kontribusi upstream.
 
-## Arah visual: CapCut sebagai referensi
+## Arah visual: CapCut, After Effects, dan Alight Motion sebagai referensi
 
-Gunakan CapCut sebagai inspirasi untuk hierarki dan alur editor mobile, bukan sebagai template yang disalin. Panduan resmi CapCut untuk mobile menjelaskan alur proyek baru, memilih klip, membuka opsi edit dari timeline, lalu mengekspor dari tombol di bagian atas [panduan editor mobile CapCut](https://www.capcut.com/resource/capcut-tutorial-for-beginners). Prinsip yang relevan untuk Godot adalah area kerja utama yang jelas, kontrol kontekstual berdasarkan seleksi, dan aksi utama yang mudah ditemukan.
+CapCut, Adobe After Effects, dan Alight Motion adalah referensi pola editor mobile—bukan template atau target untuk menyalin layar. Gunakan prinsip umum seperti area kerja yang dominan, aksi global yang ringkas, alat kontekstual mengikuti seleksi, dan panel yang dapat dibuka sesuai kebutuhan. Alur Godot tetap berpusat pada scene, node, resource, script, viewport 2D/3D, dan debugger; jangan mengubah editor Godot menjadi editor video atau memakai timeline video sebagai navigasi universal. Panduan resmi CapCut untuk mobile menjelaskan alur proyek baru, memilih klip, membuka opsi edit dari timeline, lalu mengekspor dari tombol di bagian atas [panduan editor mobile CapCut](https://www.capcut.com/resource/capcut-tutorial-for-beginners).
 
-Arah gaya visual awal: workspace abu-abu gelap, teks dan ikon berkontras tinggi, satu warna aksen untuk seleksi/aksi utama, tombol alat ringkas dengan label pendek, serta batas panel yang halus. Ini arahan awal untuk diuji terhadap versi CapCut Android yang benar-benar diamati dan tema Godot; warna serta ukuran belum dikunci.
+Arah gaya awal: workspace gelap, kontras tinggi, satu aksen untuk seleksi/aksi utama, label singkat, kontrol sentuh jelas, batas panel halus, top bar ringkas, area kerja luas, dan toolbar/panel bawah yang kontekstual. Pertahankan tema, ikon, dan identitas Godot; nilai visual dapat disempurnakan sambil membangun prototipe tanpa menyalin merek, aset, ikon proprietary, atau layar aplikasi referensi.
 
 - Tampilkan viewport atau editor dokumen sebagai fokus utama; jangan biarkan dock desktop permanen mengambil sebagian besar layar ponsel.
 - Gunakan bar atas ringkas untuk konteks proyek dan aksi global. Gunakan bar alat bawah yang berubah sesuai editor atau objek yang dipilih.
@@ -57,8 +57,8 @@ Arah gaya visual awal: workspace abu-abu gelap, teks dan ikon berkontras tinggi,
 | Tahap | Fokus | Status |
 |---|---|---|
 | 0 | Roadmap, aturan branch, dan aturan kemajuan | Roadmap dan aturan branch digabung ke `master` melalui PR #3 |
-| 1 | Baseline, perangkat uji, dan spesifikasi penerimaan | Berjalan; spesifikasi awal tercatat, gerbang visual dan perangkat masih tertunda |
-| 2 | Orientasi dan fondasi tata letak adaptif | Belum mulai |
+| 1 | Baseline, perangkat uji, dan spesifikasi penerimaan | Spesifikasi dan kriteria diterima; baseline visual/perangkat ditunda dan tidak menghalangi prototipe atas arahan pengguna |
+| 2 | Orientasi dan fondasi tata letak adaptif | Sedang dikerjakan; landscape lock startup dihapus, validasi runtime belum dilakukan |
 | 3 | Shell editor, dock, dan navigasi panel | Belum mulai |
 | 4 | Viewport 2D/3D dan toolbar | Belum mulai |
 | 5 | Script editor dan keyboard | Belum mulai |
@@ -91,11 +91,11 @@ Arah gaya visual awal: workspace abu-abu gelap, teks dan ikon berkontras tinggi,
 - [x] Sepakati kriteria bersama: tidak ada kontrol utama yang hilang, tertutup, atau berada di luar area aman; tidak ada teks/tombol yang tak dapat dijangkau; orientasi dapat diubah; alur utama dapat diselesaikan dengan sentuhan.
 - [ ] Simpan hasil baseline dan keputusan desain agar perubahan setelahnya dapat dibandingkan dengan kondisi awal.
 
-**Gerbang selesai:** matriks uji, skenario, baseline visual, dan kriteria penerimaan disetujui sebelum pekerjaan layout dimulai.
+**Gerbang prototipe (direvisi atas arahan pengguna, 13 Desember 2026):** kriteria penerimaan disetujui dan baseline source ditinjau; screenshot dari aplikasi terpasang serta uji perangkat ditunda dan bukan lagi prasyarat untuk memulai layout. Jangan mengklaim layout tervalidasi pada perangkat sebelum bukti tersebut tersedia.
 
 ### Hasil awal Tahap 1
 
-Bagian ini memuat spesifikasi perencanaan yang sudah disusun. Belum ada perubahan source code UI dan gerbang Tahap 1 belum terpenuhi.
+Bagian ini memuat spesifikasi perencanaan yang sudah disusun. Atas arahan pengguna, pekerjaan UI mobile boleh berjalan berdasarkan audit source dan kriteria yang disetujui; rekaman build dan pengujian perangkat tetap menjadi validasi lanjutan.
 
 #### Baseline source dan konfigurasi Android
 
@@ -160,16 +160,17 @@ Pengguna menyetujui kriteria penerimaan ini pada 13 Desember 2026. Persetujuan t
 
 #### Audit statis ukuran jendela dan orientasi
 
-- Pada commit kerja `c91f6703c14f91deb9ebb4aeda8471f2f0594b05`, `BaseGodotEditor.kt` menghitung `isLargeScreen` dari dimensi minimum pada **maximum window metrics**, dikonversi ke dp dengan `resources.displayMetrics.density`, lalu mengklasifikasikan layar sebagai besar pada `>= 840 dp` ([definisi](platform/android/java/editor/src/main/java/org/godotengine/editor/BaseGodotEditor.kt#L850-L864)). Ini bukan pengukuran area konten efektif setelah inset atau batas jendela saat ini, sehingga tidak cukup untuk menetapkan breakpoint adaptif final.
-- Saat startup, editor non-XR pada layar kecil meminta `SCREEN_ORIENTATION_USER_LANDSCAPE`; callback konfigurasi meneruskan perubahan orientasi ke `EditorUtils.orientationChanged()` hanya untuk perangkat yang tidak diklasifikasikan besar ([startup dan callback](platform/android/java/editor/src/main/java/org/godotengine/editor/BaseGodotEditor.kt#L330-L352)). Activity `GodotEditor` di manifest menyatakan `screenOrientation="user"` dan menangani perubahan `orientation|screenSize|smallestScreenSize` ([AndroidManifest.xml](platform/android/java/editor/src/main/AndroidManifest.xml#L57-L65)).
-- Temuan ini memetakan perilaku source yang ada; tidak membuktikan tampilan/layout aktual, ukuran area aman, ataupun kestabilan saat rotasi. Tugas breakpoint tetap belum selesai hingga ukuran UI dan area konten diukur pada build/perangkat.
+- Audit source pra-perubahan pada commit [`c91f6703c14f91deb9ebb4aeda8471f2f0594b05`](https://github.com/hafefrock/godot/blob/c91f6703c14f91deb9ebb4aeda8471f2f0594b05/platform/android/java/editor/src/main/java/org/godotengine/editor/BaseGodotEditor.kt#L850-L864) menemukan `isLargeScreen` dihitung dari dimensi minimum pada **maximum window metrics**, dikonversi ke dp dengan `resources.displayMetrics.density`, lalu diklasifikasikan besar pada `>= 840 dp`. Ini bukan pengukuran area konten efektif setelah inset atau batas jendela saat ini, sehingga tidak cukup untuk menetapkan breakpoint adaptif final.
+- Sebelum prototipe dimulai, startup editor non-XR pada layar kecil meminta `SCREEN_ORIENTATION_USER_LANDSCAPE`; callback konfigurasi meneruskan perubahan orientasi ke `EditorUtils.orientationChanged()` hanya untuk perangkat yang tidak diklasifikasikan besar ([perilaku sebelumnya](https://github.com/hafefrock/godot/blob/c91f6703c14f91deb9ebb4aeda8471f2f0594b05/platform/android/java/editor/src/main/java/org/godotengine/editor/BaseGodotEditor.kt#L330-L352)). Activity `GodotEditor` di manifest menyatakan `screenOrientation="user"` dan menangani perubahan `orientation|screenSize|smallestScreenSize` ([AndroidManifest.xml](platform/android/java/editor/src/main/AndroidManifest.xml#L57-L65)).
+- Perubahan prototipe menghapus permintaan landscape saat startup dan, saat keluar dari Distraction Free Mode, mengembalikan `SCREEN_ORIENTATION_USER` agar Android mengikuti preferensi orientasi pengguna ([kebijakan orientasi saat ini](platform/android/java/editor/src/main/java/org/godotengine/editor/BaseGodotEditor.kt#L337-L347)). Callback `orientationChanged()` tetap mengatur visibilitas RunBar dan minimap saat portrait. Perubahan belum diuji pada runtime Android; upaya `./gradlew --no-daemon :editor:compileDebugKotlin` berhenti saat konfigurasi karena executable `scons` tidak tersedia. Ini belum membuktikan area aman, layout akhir, ataupun pemulihan state saat rotasi.
+- Temuan ukuran jendela tetap berguna untuk desain adaptif; breakpoint final masih harus disempurnakan melalui pengukuran UI dan area konten, namun bukan penghalang bagi prototipe awal.
 
-#### Hal yang masih menghalangi gerbang Tahap 1
+#### Validasi lanjutan Tahap 1 (tidak menghalangi prototipe)
 
 - Rekaman layar Godot untuk daftar halaman pada checklist belum diambil dari build yang sesuai dengan baseline source.
 - Versi CapCut yang terpasang belum diketahui. Galeri resmi menyediakan screenshot publik untuk pola UI mobile, tetapi belum ada bukti workspace dari instalasi lokal atau screenshot versi yang terpasang.
 - Jalur emulator dan perangkat fisik, termasuk model, resolusi, OS, skala, mode navigasi, dan IME, belum tersedia di sandbox.
-- Breakpoint belum boleh ditetapkan sebelum area konten dan ukuran komponen Godot diukur.
+- Breakpoint final tetap perlu disempurnakan dari area konten dan ukuran komponen Godot; prototipe awal boleh memakai perilaku adaptif berbasis ukuran jendela tanpa menyatakan breakpoint final.
 - Persetujuan kriteria penerimaan sudah diberikan; validasi hasil implementasinya tetap menunggu pekerjaan dan pengujian selanjutnya.
 
 ## Tahap 2 — Orientasi dan fondasi tata letak adaptif
@@ -327,6 +328,7 @@ Tambahkan satu baris untuk setiap tugas yang selesai atau terhalang. Jangan menc
 | 2026-12-13 | Tahap 1 — baseline source dan spesifikasi awal | Commit `457084c`; konfigurasi Android Editor dibandingkan dengan baseline; listing Google Play Indonesia dan panduan CapCut resmi diperiksa; peta adaptasi, matriks rencana, serta skenario ditambahkan; `git diff --check` lulus; source code tidak berubah | Sebagian selesai; tangkapan layar, akses emulator/perangkat fisik, dan breakpoint masih tertunda; kriteria disetujui kemudian pada 13 Desember 2026 |
 | 2026-12-13 | Tahap 1 — referensi publik CapCut | [Commit `a9a27b4`](https://github.com/hafefrock/godot/commit/a9a27b4); galeri Google Play 13 screenshot diperiksa; screenshot mobile 1–8 dibedakan dari promosi desktop/web 9–13; referensi 1, 4, 5, 7, dan 8 ditautkan; `git diff --check` lulus; source UI tidak berubah | Selesai untuk referensi publik; versi CapCut terpasang, baseline visual Godot, dan uji perangkat masih tertunda |
 | 2026-12-13 | Tahap 1 — persetujuan kriteria dan audit statis orientasi | Pengguna menyetujui kriteria penerimaan; audit `BaseGodotEditor.kt` dan Android manifest pada `c91f6703c1`; temuan beserta batas validitas dicatat di bagian audit statis; `git diff --check` lulus setelah pembaruan roadmap | Kriteria disetujui; screenshot baseline, jalur emulator/perangkat fisik, dan pengukuran breakpoint aktual masih tertunda |
+| 2026-12-13 | Perubahan prioritas — mulai prototipe UI mobile tanpa menunggu perangkat | Arahan pengguna: fokus pada tampilan editor ponsel; CapCut, After Effects, dan Alight Motion hanya referensi; startup editor Android tidak lagi mengunci ponsel ke landscape, dan keluar dari Distraction Free Mode kembali mengikuti pilihan orientasi Android; pemeriksaan statis memastikan landscape lock tidak ada, callback orientasi tetap dipanggil, dan manifest mengizinkan orientasi pengguna | `git diff --check` dan pemeriksaan statis lulus; Gradle berhenti saat konfigurasi karena executable `scons` tidak ditemukan; validasi orientasi runtime belum dijalankan |
 
 ## Temuan audit yang menjadi alasan urutan kerja
 

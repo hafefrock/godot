@@ -332,13 +332,6 @@ abstract class BaseGodotEditor : GodotActivity(), GameMenuFragment.GameMenuListe
 
 		// Add the game menu bar.
 		setupGameMenuBar()
-
-		if (!isLargeScreen && !isNativeXRDevice(applicationContext) && godot?.isEditorHint() == true) {
-			// Lock the editor screen orientation to landscape on small screens.
-			changingOrientationAllowed = true
-			requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
-			changingOrientationAllowed = false
-		}
 	}
 
 	override fun onConfigurationChanged(newConfig: Configuration) {
@@ -1127,7 +1120,7 @@ abstract class BaseGodotEditor : GodotActivity(), GameMenuFragment.GameMenuListe
 			changingOrientationAllowed = true
 			requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR
 		} else if (changingOrientationAllowed) {
-			requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+			requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER
 			changingOrientationAllowed = false
 		}
 	}
