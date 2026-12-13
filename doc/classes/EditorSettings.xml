@@ -1320,6 +1320,11 @@
 			Specify the multiplier to apply to the scale for the editor gizmo handles to improve usability on touchscreen devices.
 			[b]Note:[/b] Defaults to [code]1[/code] on non-touchscreen devices.
 		</member>
+		<member name="interface/touchscreen/mobile_layout" type="int" setter="" getter="">
+			Controls whether the editor uses the phone layout (for example, the workspace tabs at the bottom of the screen in portrait).
+			[code]Auto[/code] picks the layout from the size of the editor window. [code]Always Phone[/code] forces the phone layout, and [code]Never[/code] keeps the desktop layout.
+			[b]Note:[/b] Only available in the Android editor. Has no effect on other platforms.
+		</member>
 		<member name="interface/touchscreen/touch_actions_panel" type="int" setter="" getter="">
 			A touch-friendly panel that provides easy access to common actions such as save, delete, undo, and redo without requiring a keyboard.
 			[b]Note:[/b] Only available in the Android and XR editor.
