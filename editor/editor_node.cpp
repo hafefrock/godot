@@ -8577,7 +8577,13 @@ void EditorNode::_touch_actions_panel_mode_changed() {
 }
 
 void EditorNode::_screen_orientation_changed(int p_new_orientation) {
-	portrait_mode = p_new_orientation == DisplayServerEnums::SENSOR_ORIENTATION_PORTRAIT;
+	// The window shape is the source of truth; the sensor orientation can differ from it (e.g. split-screen).
+	const Size2i window_size = DisplayServer::get_singleton()->window_get_size();
+	if (window_size.x > 0 && window_size.y > 0) {
+		portrait_mode = window_size.y > window_size.x;
+	} else {
+		portrait_mode = p_new_orientation == DisplayServerEnums::SENSOR_ORIENTATION_PORTRAIT;
+	}
 	if (editor_main_screen) {
 		editor_main_screen->set_tabs_position(portrait_mode ? TabContainer::POSITION_BOTTOM : TabContainer::POSITION_TOP);
 	}
