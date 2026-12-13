@@ -8606,20 +8606,20 @@ void EditorNode::_update_layout_class() {
 	const real_t hysteresis = 1.1; // Avoids flipping back and forth around the limit (e.g. when the keyboard appears).
 
 	const real_t short_side = MIN(window_size.x, window_size.y) / EDSCALE;
-	const real_t limit = layout_class == LAYOUT_DEFAULT ? phone_max_short_side : phone_max_short_side * hysteresis;
+	const real_t limit = layout_class == LayoutClass::LAYOUT_DEFAULT ? phone_max_short_side : phone_max_short_side * hysteresis;
 
 	// 0 = Auto, 1 = Always Phone, 2 = Never.
 	const int mobile_layout_mode = EDITOR_GET("interface/touchscreen/mobile_layout");
 	const bool use_phone_layout = mobile_layout_mode == 1 || (mobile_layout_mode == 0 && short_side < limit);
 
-	LayoutClass new_class = LAYOUT_DEFAULT;
+	LayoutClass new_class = LayoutClass::LAYOUT_DEFAULT;
 	if (use_phone_layout) {
-		new_class = portrait_mode ? LAYOUT_PHONE_PORTRAIT : LAYOUT_PHONE_LANDSCAPE;
+		new_class = portrait_mode ? LayoutClass::LAYOUT_PHONE_PORTRAIT : LayoutClass::LAYOUT_PHONE_LANDSCAPE;
 	}
 	layout_class = new_class;
 
 	if (editor_main_screen) {
-		editor_main_screen->set_tabs_position(layout_class == LAYOUT_PHONE_PORTRAIT ? TabContainer::POSITION_BOTTOM : TabContainer::POSITION_TOP);
+		editor_main_screen->set_tabs_position(layout_class == LayoutClass::LAYOUT_PHONE_PORTRAIT ? TabContainer::POSITION_BOTTOM : TabContainer::POSITION_TOP);
 	}
 }
 #endif

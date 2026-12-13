@@ -309,12 +309,12 @@ private:
 	void _screen_orientation_changed(int p_new_orientation);
 
 	// Single source of truth for the adaptive layout. Components should read this instead of guessing from the screen size.
-	enum LayoutClass {
+	enum class LayoutClass {
 		LAYOUT_DEFAULT, // Desktop and tablets: the layout is unchanged.
 		LAYOUT_PHONE_PORTRAIT,
 		LAYOUT_PHONE_LANDSCAPE,
 	};
-	LayoutClass layout_class = LAYOUT_DEFAULT;
+	LayoutClass layout_class = LayoutClass::LAYOUT_DEFAULT;
 	void _update_layout_class();
 #endif
 
