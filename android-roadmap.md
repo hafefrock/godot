@@ -53,10 +53,10 @@
 ## Tahap 2 — Mode mobile dan breakpoint
 
 - [ ] Ukur area konten efektif dan tetapkan breakpoint dari ukuran komponen UI Godot dengan skala UI yang berlaku (bukan `isLargeScreen` 840 dp, bukan resolusi piksel).
-- [ ] Satu sumber kebenaran layout di `EditorNode` (mis. enum + sinyal perubahan); komponen UI membaca dari sini, bukan dari orientasi.
-- [ ] Tiga kelas: ponsel sempit/portrait, ponsel lebar/landscape, desktop/tablet (tidak berubah).
-- [ ] Pindahkan keputusan yang sudah ada (tab workspace, Touch Actions Panel, RunBar, minimap) ke mekanisme ini.
-- [ ] Histeresis agar layout tidak bolak-balik saat ukuran berubah kecil (mis. keyboard muncul).
+- [ ] Satu sumber kebenaran layout di `EditorNode`: enum `LayoutClass` + `_update_layout_class()` sudah ada (hanya `ANDROID_ENABLED`); belum ada sinyal perubahan, dan baru tab workspace yang membacanya. `TouchActionsPanel` masih menyimpan `portrait_mode` sendiri (satu jalurnya memakai sinyal sensor, `touch_actions_panel.cpp` baris ~106) dan harus dimigrasikan.
+- [x] Tiga kelas: `LAYOUT_PHONE_PORTRAIT`, `LAYOUT_PHONE_LANDSCAPE`, `LAYOUT_DEFAULT` (desktop/tablet, tidak berubah). Ponsel = sisi terpendek window < 600 satuan UI (piksel / `EDSCALE`); angka ini **sementara dan belum diukur** (lihat tugas pengukuran). Validasi statis saja.
+- [ ] Pindahkan keputusan yang sudah ada ke mekanisme ini. Sudah: tab workspace (bawah hanya pada `LAYOUT_PHONE_PORTRAIT`). Belum: Touch Actions Panel, RunBar/minimap (di Kotlin/JNI), spacer keyboard.
+- [x] Histeresis 10% pada batas ponsel agar layout tidak bolak-balik saat ukuran berubah kecil. Validasi statis saja.
 - [ ] Editor setting untuk memaksa atau mematikan layout mobile.
 
 **Selesai bila:** perubahan ukuran window atau skala UI memicu satu keputusan layout konsisten; desktop/tablet identik dengan sebelumnya.
@@ -136,4 +136,5 @@ Satu baris per tugas selesai atau terhalang. Jangan catat kata sandi atau token.
 | 2026-12-13 | Audit statis callback orientasi (`editor_node.cpp`) | Ditemukan: (1) sinyal sensor dan bentuk window bisa tidak sinkron; (2) `vk_spacer` hanya aktif di portrait; (3) dialog dengan lebar minimum `500 * EDSCALE` dan resize dinonaktifkan; (4) tidak ada kode reposisi popup saat resize | Temuan masuk ke Tahap 1, 5, dan 6; belum ada perubahan kode |
 | 2026-12-13 | Satu sumber orientasi (`portrait_mode` dari ukuran window) | `editor/editor_node.cpp`; `git diff --check` lulus; kecocokan API (`window_get_size`) diverifikasi terhadap pemakaian di `_viewport_resized` | Selesai statis; compile dan runtime belum diuji (`scons` tidak tersedia) |
 | 2026-12-13 | Audit popup setelah rotasi/resize dan cakupan platform | Dibaca `scene/main/viewport.cpp` (`_set_size`), `scene/main/window.cpp`, `scene/gui/dialogs.cpp`, `editor_node.cpp`; guard `ANDROID_ENABLED` di sekitar kode orientasi | Popup: selesai (audit statis). Platform: terbuka — perilaku tablet portrait perlu keputusan di Tahap 2 |
+| 2026-12-13 | Tahap 2 — kelas layout terpusat dengan histeresis | `editor/editor_node.h/.cpp`: `LayoutClass`, `_update_layout_class()` dipanggil dari `_screen_orientation_changed()` dan `_viewport_resized()`; tab workspace kini bawah hanya pada ponsel portrait, sehingga tablet portrait kembali ke atas; seluruhnya dalam `ANDROID_ENABLED`; `git diff --check` lulus | Selesai statis; belum dikompilasi. Ambang 600 satuan UI sementara dan belum diukur; Touch Actions Panel masih punya `portrait_mode` sendiri |
 | 2026-12-13 | Roadmap ditulis ulang: 8 tahap, aturan dipangkas, gerbang merge-per-tahap dan tugas bergantung perangkat dihapus | Dokumen ini | Perubahan dokumen saja |
