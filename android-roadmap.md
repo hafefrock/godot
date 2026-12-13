@@ -45,8 +45,8 @@
 - [x] Tab workspace ke bawah saat portrait, ke atas saat landscape; Touch Actions Panel diinisialisasi dari ukuran window; layout diterapkan ulang saat viewport berubah ukuran.
 - [x] Orientasi awal diteruskan ke JNI saat main loop mulai; cache tinggi keyboard di-invalidasi saat orientasi berubah.
 - [x] **Satu sumber orientasi:** `_screen_orientation_changed()` kini menurunkan `portrait_mode` dari ukuran window; sinyal sensor hanya menjadi cadangan bila ukuran window belum valid. Validasi statis saja; belum dikompilasi.
-- [ ] Pastikan popup yang sedang tampil tetap berada di dalam layar setelah rotasi/resize (belum diketahui apakah engine menanganinya sendiri; periksa dan tangani bila tidak).
-- [ ] Pastikan desktop, tablet, dan XR tidak berubah.
+- [x] Popup setelah rotasi/resize: `Viewport::_set_size()` memotong ulang sub-window ber-`clamp_to_embedder` ke area visible (`scene/main/viewport.cpp`). Flag ini aktif pada `AcceptDialog`/`ConfirmationDialog` (`scene/gui/dialogs.cpp`) dan dialog editor seperti Project Settings, Editor Settings, Export, Create dialog, Help search. `PopupMenu`/`PopupPanel` tidak memakainya (default `false`) tetapi bersifat sesaat. Sisa celah: dialog yang lebar minimumnya melebihi window tidak bisa dimuat oleh clamp (ditangani di Tahap 6). Audit statis; tidak ada perubahan kode.
+- [ ] Pastikan desktop, tablet, dan XR tidak berubah. Status: kode orientasi di `editor_node.cpp` berada dalam `ANDROID_ENABLED`, jadi desktop tidak terpengaruh. Tablet Android dalam portrait kini ikut mendapat tab workspace di bawah (sebelumnya selalu di atas); putuskan di Tahap 2 apakah tablet dikecualikan lewat breakpoint.
 
 **Selesai bila:** rotasi portrait↔landscape pada alur normal tidak memerlukan restart, tidak kehilangan proyek, dan layout mengikuti bentuk window.
 
@@ -135,4 +135,5 @@ Satu baris per tugas selesai atau terhalang. Jangan catat kata sandi atau token.
 | 2026-12-13 | Layout diterapkan ulang saat viewport berubah ukuran; orientasi awal ke JNI; invalidasi cache keyboard saat rotasi | `editor/editor_node.cpp`, `touch_actions_panel.*`, `BaseGodotEditor.kt`; `git diff --check` lulus | Selesai statis; compile belum dijalankan |
 | 2026-12-13 | Audit statis callback orientasi (`editor_node.cpp`) | Ditemukan: (1) sinyal sensor dan bentuk window bisa tidak sinkron; (2) `vk_spacer` hanya aktif di portrait; (3) dialog dengan lebar minimum `500 * EDSCALE` dan resize dinonaktifkan; (4) tidak ada kode reposisi popup saat resize | Temuan masuk ke Tahap 1, 5, dan 6; belum ada perubahan kode |
 | 2026-12-13 | Satu sumber orientasi (`portrait_mode` dari ukuran window) | `editor/editor_node.cpp`; `git diff --check` lulus; kecocokan API (`window_get_size`) diverifikasi terhadap pemakaian di `_viewport_resized` | Selesai statis; compile dan runtime belum diuji (`scons` tidak tersedia) |
+| 2026-12-13 | Audit popup setelah rotasi/resize dan cakupan platform | Dibaca `scene/main/viewport.cpp` (`_set_size`), `scene/main/window.cpp`, `scene/gui/dialogs.cpp`, `editor_node.cpp`; guard `ANDROID_ENABLED` di sekitar kode orientasi | Popup: selesai (audit statis). Platform: terbuka — perilaku tablet portrait perlu keputusan di Tahap 2 |
 | 2026-12-13 | Roadmap ditulis ulang: 8 tahap, aturan dipangkas, gerbang merge-per-tahap dan tugas bergantung perangkat dihapus | Dokumen ini | Perubahan dokumen saja |
