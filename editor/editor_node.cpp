@@ -1250,6 +1250,9 @@ void EditorNode::_notification(int p_what) {
 			if (EditorSettings::get_singleton()->check_changed_settings_in_group("interface/touchscreen/touch_actions_panel")) {
 				_touch_actions_panel_mode_changed();
 			}
+			if (EditorSettings::get_singleton()->check_changed_settings_in_group("interface/touchscreen/mobile_layout")) {
+				_update_layout_class();
+			}
 #endif
 		} break;
 	}
@@ -8605,8 +8608,12 @@ void EditorNode::_update_layout_class() {
 	const real_t short_side = MIN(window_size.x, window_size.y) / EDSCALE;
 	const real_t limit = layout_class == LAYOUT_DEFAULT ? phone_max_short_side : phone_max_short_side * hysteresis;
 
+	// 0 = Auto, 1 = Always Phone, 2 = Never.
+	const int mobile_layout_mode = EDITOR_GET("interface/touchscreen/mobile_layout");
+	const bool use_phone_layout = mobile_layout_mode == 1 || (mobile_layout_mode == 0 && short_side < limit);
+
 	LayoutClass new_class = LAYOUT_DEFAULT;
-	if (short_side < limit) {
+	if (use_phone_layout) {
 		new_class = portrait_mode ? LAYOUT_PHONE_PORTRAIT : LAYOUT_PHONE_LANDSCAPE;
 	}
 	layout_class = new_class;
