@@ -309,9 +309,11 @@ private:
 	void _screen_orientation_changed(int p_new_orientation);
 
 	// Single source of truth for the adaptive layout. Components should read this instead of guessing from the screen size.
-	enum LayoutClass {
-		LAYOUT_DEFAULT, // Desktop and tablets: the layout is unchanged.
-		LAYOUT_PHONE_PORTRAIT,
+	// LAYOUT_DEFAULT (Desktop and tablets: the layout is unchanged) is the MenuOptions enumerator, reused on purpose:
+	// two unscoped enums in the same class cannot share an enumerator name, so LayoutClass is a plain int.
+	typedef int LayoutClass;
+	enum {
+		LAYOUT_PHONE_PORTRAIT = 1 << 16,
 		LAYOUT_PHONE_LANDSCAPE,
 	};
 	LayoutClass layout_class = LAYOUT_DEFAULT;
