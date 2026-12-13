@@ -65,14 +65,14 @@
 
 - [x] Petakan struktur dock utama, dock sisi, panel bawah, dan minimum size yang memengaruhi area tengah. Hasilnya di bagian "Peta dock" di bawah (audit statis `editor_node.cpp` dan `editor/docks/`).
 - [ ] Prototipe: bar atas ringkas, viewport utama, bar alat bawah, panel kontekstual.
-- [ ] Portrait: Scene Tree, FileSystem, Inspector, Node, Import sebagai bottom sheet/drawer. Landscape: satu panel samping yang bisa dibuka/ditutup.
+- [ ] Portrait: Scene Tree, FileSystem, Inspector, Node, Import sebagai bottom sheet/drawer. Landscape: satu panel di sisi layar yang bisa dibuka/ditutup.
 - [ ] Setiap panel punya kontrol buka/tutup yang tampak; pilihan tab dan state panel bertahan saat rotasi.
 - [ ] Output, Debugger, Animation, dan panel bawah lain tidak memakan viewport secara permanen.
 - [ ] State dock desktop tidak tertimpa oleh layout mobile.
 
 ### Peta dock (audit statis)
 
-- Hierarki (konstruktor `EditorNode`): `main_vbox` → `DockVSplitMain` (vertikal) → [`DockHSplitMain` (horizontal), `DockHSplitBottom`].
+- Hierarki (konstruktor `EditorNode`): `main_vbox` → `DockVSplitMain` (susunan atas-bawah) → [`DockHSplitMain` (susunan kiri-kanan), `DockHSplitBottom`].
 - `DockHSplitMain` berisi berurutan: `DockVSplitLeftL`, `DockVSplitLeftR`, area tengah (`center_vb` → `DockVSplitCenter` → `top_split` → scene tabs + `EditorMainScreen`), `DockVSplitRightL`, `DockVSplitRightR`.
 - Slot sisi (`SideDockTabContainer`, 8 slot): LeftUL, LeftBL, LeftUR, LeftBR, RightUL, RightBL, RightUR, RightBR. Slot bawah (`BottomSideDockTabContainer`): BottomL dan BottomR di `DockHSplitBottom`.
 - **Lebar minimum slot sisi: `170 * EDSCALE`** (`dock_tab_container.cpp`, `set_use_hidden_tabs_for_min_size(true)`). **Tinggi minimum slot bawah: `170 * EDSCALE`.**
@@ -151,4 +151,5 @@ Satu baris per tugas selesai atau terhalang. Jangan catat kata sandi atau token.
 | 2026-12-13 | Tahap 2 — editor setting `mobile_layout` | `editor/settings/editor_settings.cpp`, `editor/editor_node.cpp`, `doc/classes/EditorSettings.xml`; XML ter-parse; `git diff --check` lulus | Selesai statis; belum dikompilasi; tidak ada pengujian setting saat berubah di runtime |
 | 2026-12-13 | Tahap 2 — keputusan: sinyal layout ditunda, Touch Actions Panel tidak dimigrasikan | Dibaca `touch_actions_panel.cpp/.h` dan `EditorNode::_touch_actions_panel_mode_changed`; panel mengubah orientasi container induknya sehingga mengikuti bentuk window | Perubahan dokumen saja; tidak ada perubahan kode |
 | 2026-12-13 | Tahap 3 — peta struktur dock | Dibaca konstruktor `EditorNode`, `dock_tab_container.cpp`, dan `default_slot` tiap dock; hasil di "Peta dock" | Selesai (audit statis); tidak ada perubahan kode. Lebar minimum dock sisi 2 × 170 satuan UI jadi alasan drawer/bottom sheet |
+| 2026-12-13 | Perbaikan CI: static checks gagal | Hook `codespell` (menulis ulang file bila menemukan kata yang dikira salah ketik, sehingga run dianggap gagal) menandai tiga kata bahasa Indonesia di `android-roadmap.md`: kata untuk "side" di tugas Tahap 3, kata untuk "vertical" di Peta dock, dan kata untuk "local" yang sempat saya tulis di log ini; semuanya diganti kata lain. Hook lain dijalankan di clone sementara pada file yang berubah: clang-format v23.1.5, file-format, validate-xml, make-rst, doc-status, validate-includes, copyright-headers lulus. Run berstatus cancelled disebabkan `cancel-in-progress` pada `runner.yml` (tiap unggahan adalah commit baru yang membatalkan run sebelumnya) | Kata diperbaiki; hasil CI setelah unggah belum terverifikasi. Job build Android belum pernah berjalan karena `needs: static-checks`. Hindari kata bahasa Indonesia yang mirip salah ketik Inggris (mis. kata untuk side, vertical, local) di file ini |
 | 2026-12-13 | Roadmap ditulis ulang: 8 tahap, aturan dipangkas, gerbang merge-per-tahap dan tugas bergantung perangkat dihapus | Dokumen ini | Perubahan dokumen saja |
