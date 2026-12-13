@@ -103,7 +103,13 @@ void TouchActionsPanel::_hardware_keyboard_connected(bool p_connected) {
 }
 
 void TouchActionsPanel::_screen_orientation_changed(int p_new_orientation) {
-	portrait_mode = p_new_orientation == DisplayServerEnums::SENSOR_ORIENTATION_PORTRAIT;
+	// The window shape is the source of truth; the sensor orientation can differ from it (e.g. split-screen).
+	const Size2i window_size = DisplayServer::get_singleton()->window_get_size();
+	if (window_size.x > 0 && window_size.y > 0) {
+		portrait_mode = window_size.y > window_size.x;
+	} else {
+		portrait_mode = p_new_orientation == DisplayServerEnums::SENSOR_ORIENTATION_PORTRAIT;
+	}
 
 	if (is_floating) {
 		set_position(EDITOR_DEF(portrait_mode ? "_touch_actions_panel_portrait_pos" : "_touch_actions_panel_position", Point2(100, 480)));
