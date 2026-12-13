@@ -44,7 +44,7 @@
 - [x] Kebijakan: `GodotEditor` non-XR mengikuti orientasi pengguna; startup tidak memaksa landscape.
 - [x] Tab workspace ke bawah saat portrait, ke atas saat landscape; Touch Actions Panel diinisialisasi dari ukuran window; layout diterapkan ulang saat viewport berubah ukuran.
 - [x] Orientasi awal diteruskan ke JNI saat main loop mulai; cache tinggi keyboard di-invalidasi saat orientasi berubah.
-- [ ] **Satu sumber orientasi:** `_screen_orientation_changed()` memakai sinyal sensor, sedangkan `_viewport_resized()` memakai bentuk window; keduanya bisa berbeda (mis. split-screen). Jadikan ukuran window satu-satunya penentu `portrait_mode`.
+- [x] **Satu sumber orientasi:** `_screen_orientation_changed()` kini menurunkan `portrait_mode` dari ukuran window; sinyal sensor hanya menjadi cadangan bila ukuran window belum valid. Validasi statis saja; belum dikompilasi.
 - [ ] Pastikan popup yang sedang tampil tetap berada di dalam layar setelah rotasi/resize (belum diketahui apakah engine menanganinya sendiri; periksa dan tangani bila tidak).
 - [ ] Pastikan desktop, tablet, dan XR tidak berubah.
 
@@ -134,4 +134,5 @@ Satu baris per tugas selesai atau terhalang. Jangan catat kata sandi atau token.
 | 2026-12-13 | Tab workspace mengikuti orientasi; Touch Actions Panel diinisialisasi dari ukuran window | Commit `a9ae2af`, `a7c47f2`; `git diff --check` lulus | Selesai statis; runtime belum diuji |
 | 2026-12-13 | Layout diterapkan ulang saat viewport berubah ukuran; orientasi awal ke JNI; invalidasi cache keyboard saat rotasi | `editor/editor_node.cpp`, `touch_actions_panel.*`, `BaseGodotEditor.kt`; `git diff --check` lulus | Selesai statis; compile belum dijalankan |
 | 2026-12-13 | Audit statis callback orientasi (`editor_node.cpp`) | Ditemukan: (1) sinyal sensor dan bentuk window bisa tidak sinkron; (2) `vk_spacer` hanya aktif di portrait; (3) dialog dengan lebar minimum `500 * EDSCALE` dan resize dinonaktifkan; (4) tidak ada kode reposisi popup saat resize | Temuan masuk ke Tahap 1, 5, dan 6; belum ada perubahan kode |
+| 2026-12-13 | Satu sumber orientasi (`portrait_mode` dari ukuran window) | `editor/editor_node.cpp`; `git diff --check` lulus; kecocokan API (`window_get_size`) diverifikasi terhadap pemakaian di `_viewport_resized` | Selesai statis; compile dan runtime belum diuji (`scons` tidak tersedia) |
 | 2026-12-13 | Roadmap ditulis ulang: 8 tahap, aturan dipangkas, gerbang merge-per-tahap dan tugas bergantung perangkat dihapus | Dokumen ini | Perubahan dokumen saja |
