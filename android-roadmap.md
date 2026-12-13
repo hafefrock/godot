@@ -63,12 +63,22 @@
 
 ## Tahap 3 — Shell mobile
 
-- [ ] Petakan struktur dock utama, dock sisi, panel bawah, dan minimum size yang memengaruhi area tengah.
+- [x] Petakan struktur dock utama, dock sisi, panel bawah, dan minimum size yang memengaruhi area tengah. Hasilnya di bagian "Peta dock" di bawah (audit statis `editor_node.cpp` dan `editor/docks/`).
 - [ ] Prototipe: bar atas ringkas, viewport utama, bar alat bawah, panel kontekstual.
 - [ ] Portrait: Scene Tree, FileSystem, Inspector, Node, Import sebagai bottom sheet/drawer. Landscape: satu panel samping yang bisa dibuka/ditutup.
 - [ ] Setiap panel punya kontrol buka/tutup yang tampak; pilihan tab dan state panel bertahan saat rotasi.
 - [ ] Output, Debugger, Animation, dan panel bawah lain tidak memakan viewport secara permanen.
 - [ ] State dock desktop tidak tertimpa oleh layout mobile.
+
+### Peta dock (audit statis)
+
+- Hierarki (konstruktor `EditorNode`): `main_vbox` → `DockVSplitMain` (vertikal) → [`DockHSplitMain` (horizontal), `DockHSplitBottom`].
+- `DockHSplitMain` berisi berurutan: `DockVSplitLeftL`, `DockVSplitLeftR`, area tengah (`center_vb` → `DockVSplitCenter` → `top_split` → scene tabs + `EditorMainScreen`), `DockVSplitRightL`, `DockVSplitRightR`.
+- Slot sisi (`SideDockTabContainer`, 8 slot): LeftUL, LeftBL, LeftUR, LeftBR, RightUL, RightBL, RightUR, RightBR. Slot bawah (`BottomSideDockTabContainer`): BottomL dan BottomR di `DockHSplitBottom`.
+- **Lebar minimum slot sisi: `170 * EDSCALE`** (`dock_tab_container.cpp`, `set_use_hidden_tabs_for_min_size(true)`). **Tinggi minimum slot bawah: `170 * EDSCALE`.**
+- Penempatan bawaan (`set_default_slot`): Scene Tree dan Import di LeftUR; FileSystem dan History di LeftBR; Inspector, Signals, dan Groups di RightUL; Animation, Debugger, dan Audio di bawah; Asset Library di main screen.
+- Akibat pada ponsel: dengan kolom kiri dan kanan sama-sama terisi, dock sisi saja memakan minimal 2 × 170 = **340 satuan UI** lebar, belum termasuk splitter, sehingga area tengah sangat sempit pada window portrait ponsel. Inilah alasan dock sisi perlu menjadi bottom sheet/drawer pada `LAYOUT_PHONE_PORTRAIT`. Panel bawah menambah minimal 170 satuan UI tinggi.
+- Tata letak dock dikelola `EditorDockManager` dan disimpan per-layout; layout ponsel tidak boleh menimpa layout desktop yang tersimpan (lihat tugas state dock desktop).
 
 **Selesai bila:** viewport punya ruang layak dan semua panel utama dapat dibuka/ditutup di dua orientasi.
 
@@ -140,4 +150,5 @@ Satu baris per tugas selesai atau terhalang. Jangan catat kata sandi atau token.
 | 2026-12-13 | Touch Actions Panel: orientasi dari bentuk window, bukan sensor | `editor/gui/touch_actions_panel.cpp` (`_screen_orientation_changed`); pola sama dengan `EditorNode`; `git diff --check` lulus | Selesai statis; belum dikompilasi. Migrasi ke `LayoutClass` masih terbuka |
 | 2026-12-13 | Tahap 2 — editor setting `mobile_layout` | `editor/settings/editor_settings.cpp`, `editor/editor_node.cpp`, `doc/classes/EditorSettings.xml`; XML ter-parse; `git diff --check` lulus | Selesai statis; belum dikompilasi; tidak ada pengujian setting saat berubah di runtime |
 | 2026-12-13 | Tahap 2 — keputusan: sinyal layout ditunda, Touch Actions Panel tidak dimigrasikan | Dibaca `touch_actions_panel.cpp/.h` dan `EditorNode::_touch_actions_panel_mode_changed`; panel mengubah orientasi container induknya sehingga mengikuti bentuk window | Perubahan dokumen saja; tidak ada perubahan kode |
+| 2026-12-13 | Tahap 3 — peta struktur dock | Dibaca konstruktor `EditorNode`, `dock_tab_container.cpp`, dan `default_slot` tiap dock; hasil di "Peta dock" | Selesai (audit statis); tidak ada perubahan kode. Lebar minimum dock sisi 2 × 170 satuan UI jadi alasan drawer/bottom sheet |
 | 2026-12-13 | Roadmap ditulis ulang: 8 tahap, aturan dipangkas, gerbang merge-per-tahap dan tugas bergantung perangkat dihapus | Dokumen ini | Perubahan dokumen saja |
