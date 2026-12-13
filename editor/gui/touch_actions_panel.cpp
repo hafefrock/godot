@@ -37,6 +37,7 @@
 #include "scene/gui/button.h"
 #include "scene/gui/color_rect.h"
 #include "scene/gui/texture_rect.h"
+#include "scene/main/viewport.h"
 #include "scene/resources/style_box_flat.h"
 #include "servers/display/display_server.h"
 
