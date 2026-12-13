@@ -1765,6 +1765,8 @@ void EditorNode::_viewport_resized() {
 			}
 			_screen_orientation_changed(window_orientation);
 		}
+		// The layout class can also change without an orientation change (e.g. split-screen resize).
+		_update_layout_class();
 	}
 #endif
 }
@@ -8584,11 +8586,34 @@ void EditorNode::_screen_orientation_changed(int p_new_orientation) {
 	} else {
 		portrait_mode = p_new_orientation == DisplayServerEnums::SENSOR_ORIENTATION_PORTRAIT;
 	}
-	if (editor_main_screen) {
-		editor_main_screen->set_tabs_position(portrait_mode ? TabContainer::POSITION_BOTTOM : TabContainer::POSITION_TOP);
-	}
+	_update_layout_class();
 	last_vk_height = -1;
 	vk_spacer->set_custom_minimum_size(Size2()); // Reset size.
+}
+
+void EditorNode::_update_layout_class() {
+	const Size2i window_size = DisplayServer::get_singleton()->window_get_size();
+	if (window_size.x <= 0 || window_size.y <= 0) {
+		return;
+	}
+
+	// Provisional values: the shortest side of the window in editor UI units (pixels / EDSCALE).
+	// They are not measured yet; see "Tahap 2" in android-roadmap.md before relying on them.
+	const real_t phone_max_short_side = 600.0;
+	const real_t hysteresis = 1.1; // Avoids flipping back and forth around the limit (e.g. when the keyboard appears).
+
+	const real_t short_side = MIN(window_size.x, window_size.y) / EDSCALE;
+	const real_t limit = layout_class == LAYOUT_DEFAULT ? phone_max_short_side : phone_max_short_side * hysteresis;
+
+	LayoutClass new_class = LAYOUT_DEFAULT;
+	if (short_side < limit) {
+		new_class = portrait_mode ? LAYOUT_PHONE_PORTRAIT : LAYOUT_PHONE_LANDSCAPE;
+	}
+	layout_class = new_class;
+
+	if (editor_main_screen) {
+		editor_main_screen->set_tabs_position(layout_class == LAYOUT_PHONE_PORTRAIT ? TabContainer::POSITION_BOTTOM : TabContainer::POSITION_TOP);
+	}
 }
 #endif
 

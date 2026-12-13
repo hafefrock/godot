@@ -307,6 +307,15 @@ private:
 	Control *vk_spacer = nullptr;
 	int last_vk_height = -1;
 	void _screen_orientation_changed(int p_new_orientation);
+
+	// Single source of truth for the adaptive layout. Components should read this instead of guessing from the screen size.
+	enum LayoutClass {
+		LAYOUT_DEFAULT, // Desktop and tablets: the layout is unchanged.
+		LAYOUT_PHONE_PORTRAIT,
+		LAYOUT_PHONE_LANDSCAPE,
+	};
+	LayoutClass layout_class = LAYOUT_DEFAULT;
+	void _update_layout_class();
 #endif
 
 	bool portrait_mode = false;
