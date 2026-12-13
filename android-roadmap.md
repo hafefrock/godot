@@ -1,6 +1,6 @@
 # Roadmap UI Editor Godot untuk Ponsel Android
 
-**Status:** Tahap 0 selesai; spesifikasi Tahap 1 sebagian tersedia. Prototipe UI mobile dilanjutkan berdasarkan audit source dan validasi sandbox; pemeriksaan versi aplikasi referensi maupun ketersediaan emulator/perangkat bukan prasyarat.
+**Status:** Tahap 0 selesai; spesifikasi Tahap 1 sebagian tersedia. Tahap 2 sedang berjalan. Roadmap disusun ulang mobile-first pada 13 Desember 2026: prototipe UI ponsel didahulukan, validasi perangkat berjalan paralel dan bukan prasyarat.
 
 **Cakupan:** editor Godot Engine pada ponsel Android, dalam portrait dan landscape. Ini roadmap untuk source code engine Godot, bukan proyek game.
 
@@ -55,19 +55,21 @@ Arah gaya awal: workspace gelap, kontras tinggi, satu aksen untuk seleksi/aksi u
 
 ## Ringkasan tahap
 
+Urutan baru (13 Desember 2026): fondasi orientasi diselesaikan lebih dulu, lalu mode mobile dan breakpoint (Tahap 3) menjadi pintu masuk semua layout ponsel, kemudian shell dan viewport sebagai prototipe inti. Aksesibilitas, safe area, dan lifecycle digabung ke Tahap 9; otomasi, dokumentasi, dan rilis digabung ke Tahap 10.
+
 | Tahap | Fokus | Status |
 |---|---|---|
-| 0 | Roadmap, aturan branch, dan aturan kemajuan | Roadmap dan aturan branch digabung ke `master` melalui PR #3 |
-| 1 | Baseline, perangkat uji, dan spesifikasi penerimaan | Spesifikasi dan kriteria diterima; baseline visual/perangkat ditunda dan tidak menghalangi prototipe atas arahan pengguna |
-| 2 | Orientasi dan fondasi tata letak adaptif | Sedang dikerjakan; kebijakan orientasi Android dipetakan; tab workspace, Touch Actions Panel, dan resize dinamis ditangani secara statis; validasi build/runtime belum dilakukan |
-| 3 | Shell editor, dock, dan navigasi panel | Belum mulai |
-| 4 | Viewport 2D/3D dan toolbar | Belum mulai |
-| 5 | Script editor dan keyboard | Belum mulai |
-| 6 | Dialog, picker, pengaturan, dan layar sekunder | Belum mulai |
-| 7 | Sentuhan, aksesibilitas, dan input eksternal | Belum mulai |
-| 8 | Safe area, lifecycle, dan perangkat lipat | Belum mulai |
-| 9 | Otomasi, regresi, dan validasi perangkat | Belum mulai |
-| 10 | Dokumentasi, review, dan rilis bertahap | Belum mulai |
+| 0 | Roadmap, aturan branch, dan aturan kemajuan | Selesai; digabung ke `master` melalui PR #3 dan #4 |
+| 1 | Baseline dan spesifikasi penerimaan | Spesifikasi dan kriteria diterima; baseline visual/perangkat ditunda dan tidak menghalangi prototipe |
+| 2 | Orientasi dan fondasi tata letak adaptif | Sedang dikerjakan; tab workspace, Touch Actions Panel, dan resize dinamis ditangani secara statis; audit popup/dock/state dan validasi build/runtime belum |
+| 3 | Mode mobile dan breakpoint berbasis area konten | Belum mulai (**baru**) |
+| 4 | Shell editor mobile: bar atas, bar bawah, panel sheet | Belum mulai |
+| 5 | Viewport 2D/3D dan toolbar kontekstual | Belum mulai |
+| 6 | Script editor dan keyboard | Belum mulai |
+| 7 | Dialog, picker, pengaturan, dan layar sekunder | Belum mulai |
+| 8 | Sentuhan dan input eksternal | Belum mulai |
+| 9 | Aksesibilitas, safe area, dan lifecycle Android | Belum mulai |
+| 10 | Otomasi, validasi, dokumentasi, dan rilis bertahap | Belum mulai |
 
 ## Tahap 0 — Roadmap dan aturan kemajuan
 
@@ -77,7 +79,7 @@ Arah gaya awal: workspace gelap, kontras tinggi, satu aksen untuk seleksi/aksi u
 
 **Gerbang selesai:** roadmap dan aturan branch digabung ke `master`. Centang checklist tahap ini tidak berarti implementasi UI telah dimulai atau selesai.
 
-## Tahap 1 — Baseline, perangkat uji, dan kriteria penerimaan
+## Tahap 1 — Baseline dan kriteria penerimaan
 
 **Tujuan:** menetapkan kondisi awal dan cara mengukur keberhasilan sebelum mengubah UI.
 
@@ -87,10 +89,11 @@ Arah gaya awal: workspace gelap, kontras tinggi, satu aksen untuk seleksi/aksi u
 - [x] Susun matriks perangkat uji yang mencakup ponsel berlayar sempit dan lebar, portrait dan landscape, beberapa ukuran layar efektif, densitas/skala UI, cutout, navigasi perangkat, dan keyboard virtual.
 - [x] Tentukan versi Android minimum/target yang benar-benar akan didukung berdasarkan konfigurasi build Godot saat pengerjaan dimulai.
 - [ ] Jika emulator atau perangkat tersedia pada tahap validasi, catat model, resolusi, versi OS, skala, dan IME; ketersediaannya bukan syarat untuk memulai atau melanjutkan implementasi.
-- [ ] Tetapkan ukuran layar efektif dan breakpoint adaptif berdasarkan pengukuran UI Godot, bukan menyalin angka mentah dari resolusi piksel perangkat.
 - [x] Buat skenario tugas pengguna yang mewakili membuka proyek, memilih scene, mengedit 2D/3D, mengubah properti, menyunting script, menjalankan proyek, serta mengakses Output dan Debugger.
 - [x] Sepakati kriteria bersama: tidak ada kontrol utama yang hilang, tertutup, atau berada di luar area aman; tidak ada teks/tombol yang tak dapat dijangkau; orientasi dapat diubah; alur utama dapat diselesaikan dengan sentuhan.
 - [ ] Simpan hasil baseline dan keputusan desain agar perubahan setelahnya dapat dibandingkan dengan kondisi awal.
+
+> Tugas "Tetapkan ukuran layar efektif dan breakpoint adaptif" dipindahkan ke Tahap 3 karena merupakan inti mekanisme breakpoint.
 
 **Gerbang prototipe (direvisi atas arahan pengguna, 13 Desember 2026):** kriteria penerimaan disetujui dan baseline source ditinjau; screenshot aplikasi terpasang serta uji perangkat bukan prasyarat untuk memulai atau melanjutkan layout. Jangan mengklaim layout tervalidasi pada perangkat tanpa bukti.
 
@@ -179,152 +182,157 @@ Pengguna menyetujui kriteria penerimaan ini pada 13 Desember 2026. Persetujuan t
 - Rekaman layar Godot untuk daftar halaman pada checklist belum diambil dari build yang sesuai dengan baseline source.
 - Tidak dilakukan pemeriksaan instalasi atau versi CapCut; aplikasi referensi hanya menyumbang pola interaksi umum, bukan spesifikasi UI yang harus direproduksi.
 - Validasi runtime pada emulator/perangkat belum dilakukan; hal ini tidak menghalangi perubahan source dan pemeriksaan yang tersedia di sandbox.
-- Breakpoint final tetap perlu disempurnakan dari area konten dan ukuran komponen Godot; prototipe awal boleh memakai perilaku adaptif berbasis ukuran jendela tanpa menyatakan breakpoint final.
+- Breakpoint final disempurnakan di Tahap 3; prototipe awal boleh memakai perilaku adaptif berbasis ukuran jendela tanpa menyatakan breakpoint final.
 - Persetujuan kriteria penerimaan sudah diberikan; validasi hasil implementasinya tetap menunggu pekerjaan dan pengujian selanjutnya.
 
 ## Tahap 2 — Orientasi dan fondasi tata letak adaptif
 
 **Tujuan:** membuat kedua orientasi dapat dipakai dan menyediakan fondasi untuk UI yang menyesuaikan lebar/tinggi efektif.
 
-- [x] Petakan semua permintaan orientasi dan pembatas rotasi pada aplikasi editor Android, termasuk pengecualian seperti native XR dan Distraction Free Mode. Peta statis ada pada bagian “Kebijakan orientasi Android” di bawah; ini tidak menyatakan runtime tervalidasi.
+- [x] Petakan semua permintaan orientasi dan pembatas rotasi pada aplikasi editor Android, termasuk pengecualian seperti native XR dan Distraction Free Mode. Peta statis ada pada bagian “Kebijakan orientasi Android”; ini tidak menyatakan runtime tervalidasi.
 - [x] Tetapkan kebijakan: GodotEditor non-XR mengikuti orientasi pengguna pada ponsel/tablet dan mendukung portrait/landscape; layout menyesuaikan ukuran window, bukan memaksa landscape pada ponsel. Activity menjalankan game/XR tetap mengikuti aturan orientasi game masing-masing.
 - [x] Ubah alur startup agar tidak memaksa landscape pada ponsel biasa. Perubahan dan pemeriksaan statis tercatat pada commit `98f7cc1`; build/runtime Android belum diuji.
 - [x] Atur tab workspace utama ke bawah saat portrait dan pulihkan ke atas saat landscape; inisialisasi orientasi dibaca dari ukuran window. Validasi statis sandbox dan `git diff --check` lulus pada commit `a9ae2af`; build/runtime Android belum diuji.
 - [x] Inisialisasi Touch Actions Panel dari ukuran window saat masuk tree, bukan hanya menunggu event rotasi; pemeriksaan statis dan `git diff --check` lulus pada commit `a7c47f2`.
 - [ ] Audit semua callback orientasi agar perubahan ukuran memperbarui layout, panel, popup, spacer keyboard, dan kontrol overlay tanpa kehilangan state proyek. (Tab workspace, Touch Actions Panel, kontrol JNI awal, serta invalidasi cache spacer keyboard ditangani; audit popup/dock/state lintas-platform dan validasi runtime masih terbuka.)
-- [ ] Tentukan mekanisme breakpoint menggunakan ukuran area konten setelah memperhitungkan inset perangkat, bukan hanya kelas `isLargeScreen` atau orientasi.
 - [ ] Tambahkan pengujian untuk rotasi saat proyek terbuka, saat popup tampil, saat panel terbuka, dan saat keyboard muncul.
 - [ ] Pastikan alur desktop, tablet, native XR, dan orientasi yang memang dikecualikan tetap berjalan sesuai tujuan awal.
 
+> Tugas "Tentukan mekanisme breakpoint" dipindahkan ke Tahap 3.
+
 **Gerbang selesai:** ponsel bisa berpindah portrait↔landscape di alur editor normal tanpa restart, kehilangan proyek, atau layout yang tertinggal pada orientasi sebelumnya.
 
-## Tahap 3 — Shell editor, dock, dan navigasi panel
+## Tahap 3 — Mode mobile dan breakpoint berbasis area konten (baru)
 
-**Tujuan:** menjaga viewport utama tetap luas dan membuat panel editor mudah ditemukan di layar ponsel.
+**Tujuan:** satu mekanisme terpusat yang memutuskan kapan editor memakai layout ponsel, supaya tahap shell, viewport, script, dan dialog tidak masing-masing menebak ukuran layar.
+
+- [ ] Ukur area konten efektif (ukuran window dikurangi inset, bukan resolusi piksel atau `isLargeScreen`) dan tetapkan breakpoint berdasarkan pengukuran UI Godot dengan skala UI yang berlaku.
+- [ ] Tambahkan satu sumber kebenaran, misalnya enum/ukuran layout di `EditorNode`, dengan sinyal perubahan; komponen UI membaca dari sana, bukan dari orientasi langsung.
+- [ ] Definisikan minimal tiga kelas: ponsel portrait sempit, ponsel landscape/lebar, dan desktop/tablet; desktop/tablet harus tetap identik dengan perilaku sekarang.
+- [ ] Sediakan override pengaturan editor agar pengguna dapat memaksa atau mematikan layout mobile.
+- [ ] Pindahkan keputusan layout yang sudah ada (tab workspace bawah/atas, Touch Actions Panel, RunBar/minimap) ke mekanisme ini.
+- [ ] Tambahkan histeresis agar layout tidak bolak-balik saat ukuran berubah kecil (misalnya saat keyboard muncul).
+- [ ] Dokumentasikan nilai breakpoint dan alasan pengukurannya pada catatan kemajuan.
+
+**Gerbang selesai:** perubahan ukuran window dan skala UI memicu satu keputusan layout yang konsisten, dan desktop/tablet tidak berubah.
+
+## Tahap 4 — Shell editor mobile: bar atas, bar bawah, panel sheet
+
+**Tujuan:** menjaga viewport utama tetap luas dan membuat panel editor mudah ditemukan di layar ponsel. Tahap ini adalah prototipe inti.
 
 - [ ] Petakan struktur split dock utama, dock di sisi editor, bottom panel, tab, dan minimum size yang memengaruhi area tengah.
-- [ ] Rancang layout portrait dengan viewport sebagai area utama serta panel di sisi atau bawah yang dapat dibuka sebagai panel overlay, drawer, atau sheet setelah prototipe diuji.
-- [ ] Rancang layout landscape yang mempertahankan akses panel dengan pemanfaatan ruang horizontal, tanpa mengasumsikan semua ponsel memiliki tinggi besar.
-- [ ] Buat prototipe shell yang terinspirasi editor mobile: bar atas ringkas, viewport utama, navigasi alat/panel bawah, dan panel kontekstual yang muncul sesuai seleksi.
-- [ ] Uji apakah panel sekunder lebih mudah ditemukan sebagai bottom sheet, drawer, atau tab; pilih berdasarkan skenario pengguna dan uji pada portrait serta landscape.
-- [ ] Tambahkan transisi panel yang mempertahankan pilihan tab dan state yang relevan ketika berpindah orientasi atau breakpoint.
-- [ ] Tinjau Scene Tree, FileSystem, Inspector, Node, Import, Output, Debugger, Animation, dan panel lain untuk mencegah dock permanen memakan viewport pada layar sempit.
-- [ ] Pastikan pengguna dapat membuka, menutup, mengganti, dan kembali ke panel melalui kontrol yang tampak; jangan mengandalkan drag splitter sebagai satu-satunya cara.
-- [ ] Tinjau perilaku splitter dan minimum width agar area konten tetap berguna pada lebar ponsel yang diuji.
+- [ ] Buat prototipe shell: bar atas ringkas (konteks proyek, simpan, undo/redo, jalankan), viewport utama, bar alat bawah, dan panel kontekstual.
+- [ ] Rancang portrait: viewport sebagai area utama; Scene Tree, FileSystem, Inspector, Node, dan Import dibuka sebagai bottom sheet atau drawer.
+- [ ] Rancang landscape: manfaatkan ruang horizontal untuk satu panel samping yang dapat dibuka/ditutup tanpa mengasumsikan tinggi layar besar.
+- [ ] Uji bottom sheet, drawer, dan tab untuk panel sekunder terhadap skenario pengguna; pilih berdasarkan hasil.
+- [ ] Pastikan setiap panel dapat dibuka, ditutup, diganti, dan dikembalikan lewat kontrol yang tampak; splitter bukan satu-satunya cara.
+- [ ] Pertahankan pilihan tab dan state panel saat berpindah orientasi atau breakpoint.
+- [ ] Tinjau minimum width dan perilaku splitter agar area konten tetap berguna pada lebar ponsel.
 - [ ] Pastikan state dock desktop tidak tertimpa atau rusak ketika layout mobile digunakan.
+- [ ] Tinjau Output, Debugger, Animation, dan panel bawah lain agar tidak memakan viewport secara permanen.
 
-**Gerbang selesai:** viewport editor tetap memiliki ruang kerja yang layak, dan setiap panel utama tetap dapat dibuka serta ditutup pada kedua orientasi.
+**Gerbang selesai:** viewport memiliki ruang kerja layak, dan setiap panel utama dapat dibuka serta ditutup pada kedua orientasi.
 
-## Tahap 4 — Viewport 2D/3D dan toolbar
+## Tahap 5 — Viewport 2D/3D dan toolbar kontekstual
 
 **Tujuan:** membuat alat viewport dapat ditemukan dan dipakai dengan jari tanpa menutupi kanvas.
 
 - [ ] Inventarisasi toolbar, menu konteks, overlay navigasi, kontrol zoom, pilihan tool, grid, gizmo, dan status viewport 2D/3D.
-- [ ] Tentukan perilaku toolbar pada ruang sempit: wrapping, overflow menu, kelompok kontrol yang dapat digeser, atau kontrol kontekstual; pilih setelah prototipe diuji.
-- [ ] Rancang bar alat bawah yang kontekstual untuk 2D/3D: alat umum tampil jelas, sedangkan opsi lanjutan mengikuti tool/objek terpilih.
-- [ ] Pastikan kontrol global seperti kembali, simpan, undo/redo, dan jalankan proyek tetap berada pada lokasi yang konsisten atau menu yang mudah ditemukan.
-- [ ] Pastikan RunBar dan fungsi menjalankan/menghentikan proyek dapat diakses pada portrait melalui posisi atau menu yang jelas.
-- [ ] Pastikan minimap kode dan indikator viewport memiliki aturan visibilitas yang tidak menghilangkan fungsi penting di portrait.
-- [ ] Uji pan, pinch zoom, pemilihan objek, drag, rotate, scale, multi-select, dan undo/redo pada viewport 2D menggunakan satu dan beberapa jari.
-- [ ] Rancang dan uji navigasi viewport 3D berbasis sentuh, termasuk orbit, pan, zoom, fokus objek, serta kontrol alternatif untuk fungsi yang tidak cocok dengan gesture umum.
+- [ ] Tentukan perilaku toolbar pada ruang sempit: wrapping, overflow menu, kelompok yang dapat digeser, atau kontrol kontekstual; pilih setelah prototipe diuji.
+- [ ] Rancang bar alat bawah kontekstual untuk 2D/3D: alat umum tampil jelas, opsi lanjutan mengikuti tool/objek terpilih.
+- [ ] Pastikan kembali, simpan, undo/redo, dan jalankan proyek tetap di lokasi konsisten atau menu yang mudah ditemukan; RunBar dapat diakses pada portrait.
+- [ ] Tetapkan aturan visibilitas minimap dan indikator viewport agar fungsi penting tidak hilang di portrait.
+- [ ] Uji pan, pinch zoom, pilih objek, drag, rotate, scale, multi-select, dan undo/redo pada viewport 2D dengan satu dan beberapa jari.
+- [ ] Rancang dan uji navigasi 3D berbasis sentuh (orbit, pan, zoom, fokus objek) beserta kontrol alternatif untuk fungsi yang tidak cocok dengan gesture umum.
 - [ ] Pastikan gesture viewport tidak mengambil alih scroll panel, perpindahan tab, atau interaksi Android.
-- [ ] Validasi toolbar 2D/3D pada portrait sempit, landscape pendek, serta layar besar; periksa clipping, ikon, label, dan target sentuh.
+- [ ] Validasi toolbar pada portrait sempit, landscape pendek, dan layar besar; periksa clipping, ikon, label, dan target sentuh.
 
 **Gerbang selesai:** operasi utama 2D/3D dapat dilakukan pada dua orientasi, kontrol penting dapat ditemukan, dan overlay tidak menutupi area kerja secara tak terkendali.
 
-## Tahap 5 — Script editor dan keyboard
+## Tahap 6 — Script editor dan keyboard
 
 **Tujuan:** membuat penulisan dan navigasi kode tetap nyaman saat keyboard virtual mengambil sebagian layar.
 
-- [ ] Petakan perilaku Script Editor saat IME dibuka/ditutup, termasuk tinggi viewport, posisi caret, tab, panel bawah, dan scroll.
-- [ ] Pastikan editor mengikuti perubahan tinggi jendela dari keyboard serta memulihkan ruang kerja setelah keyboard ditutup.
-- [ ] Pastikan caret dan baris yang sedang diedit selalu terlihat setelah rotasi atau perubahan ukuran keyboard.
+- [ ] Petakan perilaku Script Editor saat IME dibuka/ditutup: tinggi viewport, posisi caret, tab, panel bawah, scroll.
+- [ ] Pastikan editor mengikuti perubahan tinggi jendela dari keyboard dan memulihkan ruang setelah keyboard ditutup.
+- [ ] Pastikan caret dan baris yang diedit selalu terlihat setelah rotasi atau perubahan ukuran keyboard.
 - [ ] Tinjau toolbar script, minimap, tab script, pencarian, autocomplete, popup, dan menu konteks pada portrait.
-- [ ] Adaptasikan bar alat kontekstual untuk Script Editor tanpa memindahkan aksi coding penting ke menu yang sulit ditemukan.
-- [ ] Pastikan tombol Run, Save, Search, format, dan navigasi script tetap tersedia saat dibutuhkan tanpa menutup area kode secara berlebihan.
-- [ ] Uji IME berbeda, saran/autocomplete, emoji/Unicode pada komentar atau string, tombol Enter/Tab, clipboard, serta pemilihan teks.
-- [ ] Uji keyboard fisik dan shortcut editor pada Android, termasuk saat IME virtual tidak tampil.
-- [ ] Pastikan perpindahan portrait↔landscape saat sedang mengetik tidak kehilangan teks, fokus, seleksi, atau state caret.
+- [ ] Adaptasikan bar alat kontekstual Script Editor tanpa memindahkan aksi coding penting ke menu yang sulit ditemukan; Run, Save, Search, format, dan navigasi tetap tersedia.
+- [ ] Uji IME berbeda, autocomplete, emoji/Unicode, Enter/Tab, clipboard, dan seleksi teks.
+- [ ] Uji keyboard fisik dan shortcut editor, termasuk saat IME virtual tidak tampil.
+- [ ] Pastikan rotasi saat mengetik tidak kehilangan teks, fokus, seleksi, atau caret.
 
-**Gerbang selesai:** satu tugas edit-script yang representatif bisa diselesaikan dalam portrait dan landscape dengan keyboard virtual maupun fisik tanpa kontrol penting tertutup.
+**Gerbang selesai:** satu tugas edit-script representatif dapat diselesaikan dalam portrait dan landscape dengan keyboard virtual maupun fisik tanpa kontrol penting tertutup.
 
-## Tahap 6 — Dialog, picker, pengaturan, dan layar sekunder
+## Tahap 7 — Dialog, picker, pengaturan, dan layar sekunder
 
 **Tujuan:** memastikan seluruh alur di luar viewport utama juga muat serta dapat dipakai pada ponsel.
 
-- [ ] Audit dan sesuaikan FileDialog: panel Favorites/Recent, daftar berkas, path, nama file, filter, splitter, tombol aksi, dan popup sizing.
-- [ ] Audit Project Settings, termasuk baris custom property, daftar kategori, pencarian, editor nilai, popup, dan fokus keyboard.
-- [ ] Audit Project Export, termasuk ukuran dialog tersimpan, perubahan orientasi, daftar preset, opsi export, serta konfirmasi.
+- [ ] Audit dan sesuaikan FileDialog: Favorites/Recent, daftar berkas, path, nama file, filter, splitter, tombol aksi, dan ukuran popup.
+- [ ] Audit Project Settings: baris custom property, kategori, pencarian, editor nilai, popup, fokus keyboard.
+- [ ] Audit Project Export: ukuran dialog tersimpan, perubahan orientasi, daftar preset, opsi, konfirmasi.
 - [ ] Audit dialog konfirmasi, penyimpanan/perubahan tak tersimpan, import, warning/error, dan popup kontekstual.
-- [ ] Pastikan ukuran, posisi, dan anchor dialog dihitung ulang terhadap area aman setelah rotasi dan perubahan inset.
-- [ ] Pastikan konten panjang dapat discroll dan tombol konfirmasi tetap dapat dijangkau pada layar pendek.
-- [ ] Gunakan bottom sheet atau panel kontekstual untuk detail sekunder hanya jika prototipe menunjukkan alur lebih jelas daripada dialog penuh; pertahankan dialog konfirmasi untuk keputusan penting.
+- [ ] Hitung ulang ukuran, posisi, dan anchor dialog terhadap area aman setelah rotasi dan perubahan inset.
+- [ ] Pastikan konten panjang dapat discroll dan tombol konfirmasi tetap terjangkau pada layar pendek.
+- [ ] Gunakan bottom sheet untuk detail sekunder hanya bila prototipe menunjukkan alur lebih jelas; pertahankan dialog untuk keputusan penting.
 - [ ] Audit Project Manager dan alur membuat/membuka/mengimpor proyek, termasuk pemilih direktori dan izin akses Android.
-- [ ] Audit Asset Library, pencarian, unduhan, dan detail item pada koneksi lambat serta layar sempit.
-- [ ] Audit ImportDock, Inspector, Animation, Shader, Audio, Version Control, Debugger, dan panel sekunder lainnya untuk overflow, scroll, popup, dan kontrol yang terlalu rapat.
-- [ ] Pastikan popup tidak tampil di balik keyboard atau keluar dari area aman; pulihkan ukuran tersimpan dengan batas minimum/maksimum sesuai ruang terkini.
+- [ ] Audit Asset Library pada koneksi lambat dan layar sempit.
+- [ ] Audit ImportDock, Inspector, Animation, Shader, Audio, Version Control, Debugger, dan panel sekunder lain untuk overflow, scroll, popup, dan kontrol terlalu rapat.
+- [ ] Pastikan popup tidak tampil di balik keyboard atau keluar area aman; pulihkan ukuran tersimpan dengan batas minimum/maksimum sesuai ruang terkini.
 
-**Gerbang selesai:** semua alur layar sekunder yang masuk matriks penerimaan dapat dibuka, dibaca, discroll, dan diselesaikan pada kedua orientasi.
+**Gerbang selesai:** semua alur layar sekunder dalam matriks penerimaan dapat dibuka, dibaca, discroll, dan diselesaikan pada kedua orientasi.
 
-## Tahap 7 — Sentuhan, aksesibilitas, dan input eksternal
+## Tahap 8 — Sentuhan dan input eksternal
 
-**Tujuan:** mengurangi salah sentuh dan memastikan editor tetap dapat dipakai oleh pola input yang berbeda.
+**Tujuan:** mengurangi salah sentuh dan memastikan editor tetap dapat dipakai oleh pola input berbeda.
 
-- [ ] Ukur kontrol yang sering dipakai dan tetapkan target sentuh minimum setelah dibandingkan dengan panduan Android yang berlaku dan pola tema Godot.
-- [ ] Tinjau jarak antar-target, posisi kontrol yang sulit dijangkau dengan satu tangan, hover-only affordance, dan kebutuhan membuka menu konteks.
+- [ ] Ukur kontrol yang sering dipakai dan tetapkan target sentuh minimum setelah dibandingkan dengan panduan Android dan pola tema Godot.
+- [ ] Tinjau jarak antar-target, jangkauan satu tangan, hover-only affordance, dan kebutuhan menu konteks.
 - [ ] Uji drag-and-drop dock, splitter, tree, file, handle transform, timeline, dan panel floating dengan jari.
-- [ ] Tinjau Touch Actions Panel: discoverability, lokasi awal, posisi setelah rotasi, kemampuan dipindah, batas layar, dan tindakan yang disediakan.
-- [ ] Sediakan alternatif UI yang terlihat jika gesture dua jari atau modifier keyboard tidak tersedia pada layar sentuh.
-- [ ] Uji TalkBack: urutan fokus, nama kontrol, state, aksi, modal dialog, dan perpindahan antar panel.
-- [ ] Uji kontras, pembesaran teks/UI, skala display, navigasi fokus, serta indikator fokus untuk keyboard fisik.
-- [ ] Uji stylus, mouse, trackpad, keyboard eksternal, dan kombinasi perangkat input Android yang tersedia.
-- [ ] Pastikan kontrol sentuh tidak menghilangkan jalur mouse/keyboard dan kontrol aksesibilitas tidak bergantung pada gesture saja.
+- [ ] Tinjau Touch Actions Panel: discoverability, lokasi awal, posisi setelah rotasi, kemampuan dipindah, batas layar, dan tindakan.
+- [ ] Sediakan alternatif UI yang terlihat bila gesture dua jari atau modifier keyboard tidak tersedia.
+- [ ] Uji stylus, mouse, trackpad, keyboard eksternal, dan kombinasinya.
+- [ ] Pastikan kontrol sentuh tidak menghilangkan jalur mouse/keyboard.
 
-**Gerbang selesai:** tugas inti dapat dilakukan dengan sentuhan, TalkBack tidak terjebak pada alur utama, dan input eksternal tetap berfungsi.
+**Gerbang selesai:** tugas inti dapat dilakukan dengan sentuhan dan input eksternal tetap berfungsi.
 
-## Tahap 8 — Safe area, system UI, dan lifecycle Android
+## Tahap 9 — Aksesibilitas, safe area, dan lifecycle Android
 
-**Tujuan:** mencegah kontrol tertutup oleh notch, navigation bar, keyboard, atau perubahan lifecycle.
+**Tujuan:** mencegah kontrol tertutup oleh notch, navigation bar, keyboard, atau perubahan lifecycle, dan menjaga editor dapat diakses.
 
-- [ ] Petakan penggunaan safe area/insets pada editor dan konsistensinya antara Java/Kotlin, DisplayServer Android, dan UI editor.
-- [ ] Uji cutout, status bar, navigation bar, edge-to-edge, navigasi gesture/tombol, serta perubahan inset saat berpindah orientasi.
-- [ ] Uji IME dengan beberapa tinggi keyboard dan mode resize/pan yang didukung, termasuk saat popup atau panel terbuka.
-- [ ] Uji aplikasi dijeda/dilanjutkan, layar terkunci, rotasi ketika kembali dari background, dan pemulihan state editor.
-- [ ] Uji ponsel lipat atau perubahan ukuran dinamis bila perangkat uji tersedia; pastikan breakpoint dan panel menyesuaikan ruang baru.
-- [ ] Uji beberapa skala UI dan ukuran teks Android; tidak ada kontrol utama yang bergantung pada DPI atau resolusi piksel tertentu.
-- [ ] Pastikan status orientasi, safe area, dan ukuran jendela dibaca ulang setelah konfigurasi Android berubah.
+- [ ] Petakan penggunaan safe area/insets dan konsistensinya antara Java/Kotlin, DisplayServer Android, dan UI editor.
+- [ ] Uji cutout, status bar, navigation bar, edge-to-edge, navigasi gesture/tombol, dan perubahan inset saat rotasi.
+- [ ] Uji IME dengan beberapa tinggi keyboard dan mode resize/pan, termasuk saat popup atau panel terbuka.
+- [ ] Uji dijeda/dilanjutkan, layar terkunci, rotasi saat kembali dari background, dan pemulihan state editor.
+- [ ] Uji ponsel lipat atau perubahan ukuran dinamis bila perangkat tersedia.
+- [ ] Uji beberapa skala UI dan ukuran teks Android; tidak ada kontrol utama bergantung pada DPI/piksel tertentu.
+- [ ] Baca ulang status orientasi, safe area, dan ukuran window setelah konfigurasi Android berubah.
+- [ ] Uji TalkBack: urutan fokus, nama kontrol, state, aksi, modal dialog, perpindahan antar panel.
+- [ ] Uji kontras, pembesaran teks/UI, navigasi fokus, dan indikator fokus untuk keyboard fisik.
+- [ ] Pastikan kontrol aksesibilitas tidak bergantung pada gesture saja.
 
-**Gerbang selesai:** kontrol tetap terlihat dan interaktif pada konfigurasi system bars, cutout, IME, rotasi, dan lifecycle yang masuk dalam matriks uji.
+**Gerbang selesai:** kontrol tetap terlihat dan interaktif pada system bars, cutout, IME, rotasi, dan lifecycle yang masuk matriks uji; TalkBack tidak terjebak pada alur utama.
 
-## Tahap 9 — Otomasi, regresi, dan validasi perangkat
+## Tahap 10 — Otomasi, validasi, dokumentasi, dan rilis bertahap
 
-**Tujuan:** menjaga perbaikan mobile tidak kembali rusak dan tidak mengganggu desktop.
+**Tujuan:** menjaga perbaikan tidak kembali rusak, tidak mengganggu desktop, dan siap ditinjau.
 
 - [ ] Tambahkan unit/integration test untuk breakpoint, orientasi, pemulihan panel, popup bounds, dan state yang dapat direproduksi.
-- [ ] Tambahkan Android build/test job yang relevan ke CI tanpa menghidupkan kembali job platform yang tidak diperlukan untuk validasi Android.
-- [ ] Buat tes screenshot/golden untuk halaman dan dialog penting pada ukuran efektif portrait dan landscape yang disepakati.
-- [ ] Buat checklist uji manual dengan langkah reproduksi, hasil yang diharapkan, model perangkat, dan ruang untuk bukti screenshot.
-- [ ] Jika emulator atau perangkat uji tersedia pada tahap validasi, jalankan skenario tugas pengguna dan rekam clipping, kontrol tertutup, salah sentuh, langkah tersembunyi, serta kegagalan rotasi. Ketiadaan perangkat tidak menghentikan validasi sandbox dan tidak perlu diminta dari pengguna.
-- [ ] Jalankan pemeriksaan regresi pada desktop dan tablet untuk shell, dock, editor 2D/3D, script, dialog, serta export.
-- [ ] Ulangi siklus perbaikan dan validasi untuk seluruh isu yang gagal; jangan menandai tahap lulus jika hanya build yang berhasil.
-- [ ] Pastikan laporan bug berisi versi/commit, perangkat, langkah reproduksi, orientasi, skala UI, dan bukti visual yang bisa ditinjau.
+- [ ] Tambahkan Android build/test job relevan ke CI tanpa menghidupkan kembali job platform yang tidak diperlukan.
+- [ ] Buat tes screenshot/golden untuk halaman dan dialog penting pada ukuran efektif portrait dan landscape.
+- [ ] Buat checklist uji manual: langkah reproduksi, hasil diharapkan, model perangkat, ruang bukti.
+- [ ] Bila emulator/perangkat tersedia, jalankan skenario tugas pengguna dan rekam clipping, kontrol tertutup, salah sentuh, dan kegagalan rotasi. Ketiadaan perangkat tidak menghentikan validasi sandbox.
+- [ ] Jalankan regresi desktop dan tablet untuk shell, dock, 2D/3D, script, dialog, dan export.
+- [ ] Ulangi perbaikan dan validasi untuk isu yang gagal; jangan menandai lulus hanya karena build berhasil.
+- [ ] Pastikan laporan bug memuat versi/commit, perangkat, langkah, orientasi, skala UI, dan bukti visual.
+- [ ] Dokumentasikan layout adaptif, breakpoint, kontrol sentuh, dan pengaturan yang terlihat pengguna; perbarui dokumentasi editor setting bila ada perubahan.
+- [ ] Pecah perubahan menjadi PR fokus dengan tujuan, bukti sebelum/sesudah, perangkat uji, hasil tes, dan dampak desktop.
+- [ ] Minta review desain/arsitektur kontributor Godot sebelum memperluas perubahan lintas komponen UI bersama; tangani review.
+- [ ] Pastikan adaptasi CapCut hanya pola interaksi, tanpa menyalin tampilan, merek, ikon, atau aset.
+- [ ] Uji build kandidat pada pengguna/perangkat terbatas bila memungkinkan.
+- [ ] Tandai roadmap final hanya setelah gerbang semua tahap dalam cakupan rilis terpenuhi dan bukti PR/commit dicatat.
 
-**Gerbang selesai:** CI Android lulus; tes visual dan manual di matriks yang disetujui lulus; tidak ada regresi desktop yang belum ditangani.
-
-## Tahap 10 — Dokumentasi, review, dan rilis bertahap
-
-**Tujuan:** menyiapkan perubahan agar dapat ditinjau, digunakan, dan dipertahankan.
-
-- [ ] Dokumentasikan cara kerja layout adaptif, breakpoint, kontrol sentuh, dan pengaturan yang terlihat oleh pengguna.
-- [ ] Perbarui dokumentasi/editor setting bila ada perubahan nama, default, atau perilaku yang memengaruhi pengguna.
-- [ ] Pecah perubahan menjadi PR yang fokus; sertakan tujuan, bukti sebelum/sesudah, daftar perangkat uji, hasil tes, dan dampak desktop.
-- [ ] Minta review desain/arsitektur dari kontributor Godot sebelum memperluas perubahan lintas komponen UI bersama.
-- [ ] Tangani review, perbaiki tes, dan sinkronkan checklist roadmap sesudah setiap tugas selesai.
-- [ ] Pastikan adaptasi CapCut berfokus pada pola interaksi mobile dan tidak menyalin tampilan, merek, ikon, atau aset milik CapCut.
-- [ ] Uji build kandidat pada pengguna/perangkat terbatas bila alur proyek memungkinkan; kumpulkan masalah UI sebelum menyatakan selesai.
-- [ ] Tandai roadmap final hanya setelah gerbang seluruh tahap yang masuk cakupan rilis terpenuhi dan bukti PR/commit dicatat.
-
-**Gerbang selesai:** perubahan yang disetujui terintegrasi, dokumentasi dan tes ikut tersedia, serta checklist mencerminkan status sebenarnya.
+**Gerbang selesai:** CI Android lulus; tes visual dan manual lulus; tidak ada regresi desktop yang belum ditangani; checklist mencerminkan status sebenarnya.
 
 ## Catatan kemajuan pengerjaan
 
@@ -340,13 +348,14 @@ Tambahkan satu baris untuk setiap tugas yang selesai atau terhalang. Jangan menc
 | 2026-12-13 | Tahap 1 — referensi publik CapCut | [Commit `a9a27b4`](https://github.com/hafefrock/godot/commit/a9a27b4); galeri Google Play 13 screenshot diperiksa; screenshot mobile 1–8 dibedakan dari promosi desktop/web 9–13; referensi 1, 4, 5, 7, dan 8 ditautkan; `git diff --check` lulus; source UI tidak berubah | Selesai untuk referensi konseptual; pemeriksaan versi terpasang tidak diperlukan; validasi perangkat belum dilakukan dan bukan prasyarat |
 | 2026-12-13 | Tahap 1 — persetujuan kriteria dan audit statis orientasi | Pengguna menyetujui kriteria penerimaan; audit `BaseGodotEditor.kt` dan Android manifest pada `c91f6703c1`; temuan beserta batas validitas dicatat di bagian audit statis; `git diff --check` lulus setelah pembaruan roadmap | Kriteria disetujui; screenshot baseline dan pengukuran breakpoint aktual masih tertunda; akses emulator/perangkat bukan syarat melanjutkan implementasi |
 | 2026-12-13 | Perubahan prioritas — mulai prototipe UI mobile tanpa menunggu perangkat | Arahan pengguna: fokus pada tampilan editor ponsel; CapCut, After Effects, dan Alight Motion hanya referensi; startup editor Android tidak lagi mengunci ponsel ke landscape, dan keluar dari Distraction Free Mode kembali mengikuti pilihan orientasi Android; pemeriksaan statis memastikan landscape lock tidak ada, callback orientasi tetap dipanggil, dan manifest mengizinkan orientasi pengguna | `git diff --check` dan pemeriksaan statis lulus; Gradle berhenti saat konfigurasi karena executable `scons` tidak ditemukan; validasi orientasi runtime belum dijalankan |
-| 2026-12-13 | Tahap 2/3 — posisi tab workspace mengikuti orientasi | `editor/editor_node.cpp`: orientasi awal ditentukan dari dimensi window saat masuk tree; tab workspace diatur ke bawah pada portrait dan ke atas pada landscape; callback rotasi berikutnya tetap memakai sensor orientation; `git diff --check` lulus dan API diverifikasi terhadap source | Validasi statis sandbox lulus; build C++ tidak dapat dijalankan karena `scons` tidak tersedia dan `clang-format` juga tidak terpasang; validasi runtime belum dilakukan |
+| 2026-12-13 | Tahap 2/3 (penomoran lama) — posisi tab workspace mengikuti orientasi | `editor/editor_node.cpp`: orientasi awal ditentukan dari dimensi window saat masuk tree; tab workspace diatur ke bawah pada portrait dan ke atas pada landscape; callback rotasi berikutnya tetap memakai sensor orientation; `git diff --check` lulus dan API diverifikasi terhadap source | Validasi statis sandbox lulus; build C++ tidak dapat dijalankan karena `scons` tidak tersedia dan `clang-format` juga tidak terpasang; validasi runtime belum dilakukan |
 | 2026-12-13 | Tahap 2 — inisialisasi Touch Actions Panel | Commit `a7c47f2`; handler `orientation_changed` kini juga dijalankan saat panel masuk tree berdasarkan dimensi window, mengatur orientasi awal tanpa menunggu rotasi; `git diff --check` lulus | Validasi source statis lulus; build/runtime Android belum diuji karena `scons` tidak tersedia; audit callback orientasi yang lain masih berlangsung |
-| 2026-12-13 | Tahap 2 — audit statis callback orientasi dan resize | Ditelusuri `BaseGodotEditor.kt`, JNI `EditorUtils.orientationChanged`, `EditorNode`, serta `TouchActionsPanel`: request orientasi Android dipagari oleh `overrideOrientationRequest()` dengan pengecualian sementara Distraction Free Mode; konfigurasi Android meneruskan perubahan sensor ke JNI pada layar kecil; tab utama, RunBar/minimap, Touch Actions Panel, dan keyboard spacer memiliki jalur callback masing-masing | Audit statis sebagian selesai. Sebelum perubahan resize dinamis di bawah, `_viewport_resized()` hanya mencatat mode window; popup/dock dan pemulihan state juga belum terbukti. Tugas 2.2, 2.6–2.9 tetap terbuka; tidak ada build/runtime Android atau tes desktop/tablet yang dapat diklaim |
-| 2026-12-13 | Tahap 2 — peta dan kebijakan orientasi | Pencarian statis `screenOrientation`, `SCREEN_ORIENTATION_*`, `requestedOrientation`, dan `overrideOrientationRequest()`; pembacaan manifest, `BaseGodotEditor.kt`, serta `GodotXRGame.kt`; rincian kebijakan non-XR dan pengecualian game/XR dicatat pada bagian “Kebijakan orientasi Android” | Tugas 2.1–2.2 selesai sebagai audit source. Ambang 840 dp tidak dijadikan breakpoint layout. Runtime Android, resize, dan regresi perangkat tetap belum diuji |
+| 2026-12-13 | Tahap 2 — audit statis callback orientasi dan resize | Ditelusuri `BaseGodotEditor.kt`, JNI `EditorUtils.orientationChanged`, `EditorNode`, serta `TouchActionsPanel`: request orientasi Android dipagari oleh `overrideOrientationRequest()` dengan pengecualian sementara Distraction Free Mode; konfigurasi Android meneruskan perubahan sensor ke JNI pada layar kecil; tab utama, RunBar/minimap, Touch Actions Panel, dan keyboard spacer memiliki jalur callback masing-masing | Audit statis sebagian selesai. Sebelum perubahan resize dinamis di bawah, `_viewport_resized()` hanya mencatat mode window; popup/dock dan pemulihan state juga belum terbukti. Tugas audit callback dan uji tetap terbuka; tidak ada build/runtime Android atau tes desktop/tablet yang dapat diklaim |
+| 2026-12-13 | Tahap 2 — peta dan kebijakan orientasi | Pencarian statis `screenOrientation`, `SCREEN_ORIENTATION_*`, `requestedOrientation`, dan `overrideOrientationRequest()`; pembacaan manifest, `BaseGodotEditor.kt`, serta `GodotXRGame.kt`; rincian kebijakan non-XR dan pengecualian game/XR dicatat pada bagian “Kebijakan orientasi Android” | Tugas pemetaan dan kebijakan orientasi selesai sebagai audit source. Ambang 840 dp tidak dijadikan breakpoint layout. Runtime Android, resize, dan regresi perangkat tetap belum diuji |
 | 2026-12-13 | Tahap 2 — terapkan layout saat ukuran viewport berubah | `editor/editor_node.cpp` dan `editor/gui/touch_actions_panel.cpp/.h`: hubungkan `Viewport.size_changed`, baca ukuran window dan terapkan ulang layout portrait/landscape hanya bila rasio berubah; lepas koneksi panel pada `NOTIFICATION_EXIT_TREE`. `git diff --check` lulus; kecocokan pola koneksi diverifikasi terhadap callback resize EditorNode yang sudah ada | Implementasi selesai, tetapi pemeriksaan compile/runtime belum dapat dijalankan karena `scons` dan `clang-format` tidak tersedia. Tugas audit callback dan uji rotasi/resize tetap `[ ]`; popup, dock, inset, keyboard, serta perubahan layar tanpa perbedaan rasio masih perlu audit/validasi |
 | 2026-12-13 | Tahap 2 — inisialisasi orientasi kontrol Android | `BaseGodotEditor.onGodotMainLoopStarted()` kini meneruskan konfigurasi portrait/landscape awal ke `EditorUtils.orientationChanged()` setelah loop siap; menutup celah RunBar/minimap yang sebelumnya baru berubah setelah event konfigurasi berikutnya. `git diff --check` dan pemeriksaan statis cabang orientasi lulus; `./gradlew --no-daemon :editor:compileDebugKotlin` dicoba ulang | Gradle berhenti saat konfigurasi project `:lib` karena tidak menemukan executable `scons`; Kotlin belum terkompilasi dan runtime Android belum diuji. Pengujian visual/runtime portrait awal masih terbuka |
 | 2026-12-13 | Tahap 2 — invalidasi cache spacer keyboard saat orientasi berubah | `EditorNode::_screen_orientation_changed()` kini mengatur `last_vk_height = -1` sebelum mereset spacer, agar loop berikutnya menerapkan ulang tinggi IME walau nilai numeriknya sama setelah rotasi kembali ke portrait; verifikasi source statis dan `git diff --check` | Implementasi statis tercatat; build C++/Android dan pengujian IME/rotasi belum berjalan. Checklist callback luas tetap terbuka |
+| 2026-12-13 | Roadmap — susun ulang tahap mobile-first | Atas permintaan pengguna: Tahap 3 baru (mode mobile dan breakpoint) disisipkan; shell dimajukan ke Tahap 4; viewport, script, dialog menjadi Tahap 5–7; sentuhan Tahap 8; aksesibilitas + safe area + lifecycle digabung Tahap 9; otomasi + dokumentasi + rilis digabung Tahap 10. Tugas breakpoint dipindah dari Tahap 1 dan 2 ke Tahap 3. Tidak ada perubahan source code | Hanya perubahan dokumen; belum digabung ke `master`. Penomoran tahap pada baris log lama mengikuti penomoran sebelum penyusunan ulang |
 
 ## Temuan audit yang menjadi alasan urutan kerja
 
