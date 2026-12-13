@@ -57,7 +57,7 @@
 - [x] Tiga kelas: `LAYOUT_PHONE_PORTRAIT`, `LAYOUT_PHONE_LANDSCAPE`, `LAYOUT_DEFAULT` (desktop/tablet, tidak berubah). Ponsel = sisi terpendek window < 600 satuan UI (piksel / `EDSCALE`); angka ini **sementara dan belum diukur** (lihat tugas pengukuran). Validasi statis saja.
 - [ ] Pindahkan keputusan yang sudah ada ke mekanisme ini. Sudah: tab workspace (bawah hanya pada `LAYOUT_PHONE_PORTRAIT`). Belum: Touch Actions Panel, RunBar/minimap (di Kotlin/JNI), spacer keyboard.
 - [x] Histeresis 10% pada batas ponsel agar layout tidak bolak-balik saat ukuran berubah kecil. Validasi statis saja.
-- [ ] Editor setting untuk memaksa atau mematikan layout mobile.
+- [x] Editor setting `interface/touchscreen/mobile_layout` (Auto / Always Phone / Never) di `editor_settings.cpp`, dibaca oleh `_update_layout_class()` dan diterapkan ulang saat setting berubah; didokumentasikan di `doc/classes/EditorSettings.xml`. Setting terlihat di semua platform tetapi hanya berpengaruh di editor Android. Validasi statis (XML ter-parse); belum dikompilasi.
 
 **Selesai bila:** perubahan ukuran window atau skala UI memicu satu keputusan layout konsisten; desktop/tablet identik dengan sebelumnya.
 
@@ -138,4 +138,5 @@ Satu baris per tugas selesai atau terhalang. Jangan catat kata sandi atau token.
 | 2026-12-13 | Audit popup setelah rotasi/resize dan cakupan platform | Dibaca `scene/main/viewport.cpp` (`_set_size`), `scene/main/window.cpp`, `scene/gui/dialogs.cpp`, `editor_node.cpp`; guard `ANDROID_ENABLED` di sekitar kode orientasi | Popup: selesai (audit statis). Platform: terbuka — perilaku tablet portrait perlu keputusan di Tahap 2 |
 | 2026-12-13 | Tahap 2 — kelas layout terpusat dengan histeresis | `editor/editor_node.h/.cpp`: `LayoutClass`, `_update_layout_class()` dipanggil dari `_screen_orientation_changed()` dan `_viewport_resized()`; tab workspace kini bawah hanya pada ponsel portrait, sehingga tablet portrait kembali ke atas; seluruhnya dalam `ANDROID_ENABLED`; `git diff --check` lulus | Selesai statis; belum dikompilasi. Ambang 600 satuan UI sementara dan belum diukur; Touch Actions Panel masih punya `portrait_mode` sendiri |
 | 2026-12-13 | Touch Actions Panel: orientasi dari bentuk window, bukan sensor | `editor/gui/touch_actions_panel.cpp` (`_screen_orientation_changed`); pola sama dengan `EditorNode`; `git diff --check` lulus | Selesai statis; belum dikompilasi. Migrasi ke `LayoutClass` masih terbuka |
+| 2026-12-13 | Tahap 2 — editor setting `mobile_layout` | `editor/settings/editor_settings.cpp`, `editor/editor_node.cpp`, `doc/classes/EditorSettings.xml`; XML ter-parse; `git diff --check` lulus | Selesai statis; belum dikompilasi; tidak ada pengujian setting saat berubah di runtime |
 | 2026-12-13 | Roadmap ditulis ulang: 8 tahap, aturan dipangkas, gerbang merge-per-tahap dan tugas bergantung perangkat dihapus | Dokumen ini | Perubahan dokumen saja |
